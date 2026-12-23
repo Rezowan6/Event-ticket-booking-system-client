@@ -1,17 +1,20 @@
 let accessToken: string | null = null;
+let tokenVersion = 0;
 
-/**
- * Access token exists only in JavaScript memory.
- * Never persist it to localStorage, sessionStorage or cookies.
- */
 export function getAccessToken(): string | null {
   return accessToken;
 }
 
+export function getAccessTokenVersion(): number {
+  return tokenVersion;
+}
+
 export function setAccessToken(token: string | null): void {
   accessToken = token;
+  tokenVersion += 1;
 }
 
 export function clearAccessToken(): void {
   accessToken = null;
+  tokenVersion += 1;
 }
