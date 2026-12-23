@@ -4,9 +4,9 @@ import { API_ENDPOINTS } from '@/shared/constants/api-endpoints';
 export interface CheckedInTicket {
   id: string;
   status: 'USED';
-  checkedInAt: string;
+  checkedInAt: string | null;
   event: { id: string; title: string; startsAt: string; endsAt: string };
-  owner: { id: string; name: string; email: string };
+  owner: { id: string; name: string };
   bookingItem: { ticketNameSnapshot: string; booking: { bookingCode: string } };
 }
 
