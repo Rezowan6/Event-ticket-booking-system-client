@@ -6,9 +6,8 @@ import { ArrowRight, Clock3, LockKeyhole, Ticket } from 'lucide-react';
 import { useAuthStore } from '@/modules/auth/store/auth.store';
 import { useBookingCheckout } from '../hooks/use-booking-checkout';
 import { buildCheckoutSelection, createCheckoutIdempotencyKey, getSafeStripeCheckoutUrl } from '../utils/checkout.utils';
-import { MAX_TICKETS_PER_BOOKING } from '../schemas/checkout.schema';
+import { createBookingSchema, MAX_TICKETS_PER_BOOKING } from '../schemas/checkout.schema';
 import { getBookingCheckoutErrorMessage, isBookingAvailabilityConflict } from '../utils/booking-error';
-import { createBookingSchema } from '../schemas/checkout.schema';
 import { APP_ROUTES } from '@/shared/constants/routes';
 import type { TicketType } from '@/shared/types/domain.types';
 import { formatMinorCurrency } from '@/shared/utils/money';
@@ -28,13 +27,24 @@ interface BookingCheckoutPanelProps {
 }
 
 function getSalesWindowLabel(ticket: TicketType, timezone: string): string {
-  const now = Date.now();
-  if (ticket.salesStartAt && new Date(ticket.salesStartAt).getTime() > now) {
-    return `Sales open ${new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ticket.salesStartAt))}`;
+  const formatter = new Intl.DateTimeFormat('en', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: timezone,
+  });
+
+  if (ticket.salesStartAt && new Date(ticket.salesStartAt).getTime() > Date.now()) {
+    return `Sales open ${formatter.format(new Date(ticket.salesStartAt))}`;
   }
-  if (ticket.salesEndAt && new Date(ticket.salesEndAt).getTime() <= now) return 'Sales have ended';
+  if (ticket.salesEndAt && new Date(ticket.salesEndAt).getTime() <= Date.now()) {
+    return 'Sales have ended';
+  }
   if (ticket.availableQuantity <= 0) return 'Sold out';
-  return `${ticket.availableQuantity} available`;
+
+  const availability = `${ticket.availableQuantity} available`;
+  return ticket.salesEndAt
+    ? `Sales close ${formatter.format(new Date(ticket.salesEndAt))} · ${availability}`
+    : availability;
 }
 
 export function BookingCheckoutPanel({
