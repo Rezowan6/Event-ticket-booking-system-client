@@ -33,7 +33,7 @@ export function RoleNavigation({ role, onNavigate, compact = false }: { role: Us
   const pathname = usePathname();
   const items = menus[role];
   return (
-    <nav aria-label="Main navigation" className={compact ? 'grid grid-cols-4 gap-1' : 'space-y-1'}>
+    <nav aria-label="Main navigation" className={compact ? 'grid gap-1 ' + (role === 'ADMIN' ? 'grid-cols-5' : 'grid-cols-4') : 'space-y-1'}>
       {items.map(({ label, href, icon: Icon }) => {
         const nested = pathname.startsWith(href + '/');
         const childActive = items.some((item) => item.href.length > href.length && item.href.startsWith(href + '/') && (pathname === item.href || pathname.startsWith(item.href + '/')));
