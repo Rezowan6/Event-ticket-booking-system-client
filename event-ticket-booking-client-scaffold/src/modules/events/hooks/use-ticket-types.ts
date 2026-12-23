@@ -42,7 +42,6 @@ export function useCreateTicketType(eventId: string) {
       await invalidate();
       appToast.success('Ticket type created successfully.');
     },
-    onError: appToast.error,
   });
 }
 

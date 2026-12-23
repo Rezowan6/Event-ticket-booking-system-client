@@ -26,19 +26,14 @@ export function buildTicketTypeFormSchema(options: {
   editing: boolean;
 }) {
   return ticketTypeFormSchema.superRefine((values, context) => {
-    let priceAmount: number;
     try {
-      priceAmount = parseMajorToMinorUnits(values.price, values.currency);
+      parseMajorToMinorUnits(values.price, values.currency);
     } catch (error) {
       context.addIssue({
         code: 'custom',
         path: ['price'],
         message: error instanceof Error ? error.message : 'Enter a valid price.',
       });
-      priceAmount = -1;
-    }
-    if (priceAmount > MAX_INTEGER_AMOUNT) {
-      context.addIssue({ code: 'custom', path: ['price'], message: 'Price is outside the supported amount range.' });
     }
 
     try {
@@ -60,16 +55,28 @@ export function buildTicketTypeFormSchema(options: {
     let salesStart: number | undefined;
     let salesEnd: number | undefined;
 
-    try {
-      if (values.salesStartAt) salesStart = new Date(zonedDateTimeToIso(values.salesStartAt, options.timezone)).getTime();
-      if (values.salesEndAt) salesEnd = new Date(zonedDateTimeToIso(values.salesEndAt, options.timezone)).getTime();
-    } catch (error) {
-      context.addIssue({
-        code: 'custom',
-        path: values.salesStartAt ? ['salesStartAt'] : ['salesEndAt'],
-        message: error instanceof Error ? error.message : 'Enter a valid sales date and time.',
-      });
-      return;
+    if (values.salesStartAt) {
+      try {
+        salesStart = new Date(zonedDateTimeToIso(values.salesStartAt, options.timezone)).getTime();
+      } catch (error) {
+        context.addIssue({
+          code: 'custom',
+          path: ['salesStartAt'],
+          message: error instanceof Error ? error.message : 'Enter a valid sales start time.',
+        });
+      }
+    }
+
+    if (values.salesEndAt) {
+      try {
+        salesEnd = new Date(zonedDateTimeToIso(values.salesEndAt, options.timezone)).getTime();
+      } catch (error) {
+        context.addIssue({
+          code: 'custom',
+          path: ['salesEndAt'],
+          message: error instanceof Error ? error.message : 'Enter a valid sales end time.',
+        });
+      }
     }
 
     if (salesStart !== undefined && salesStart >= eventStart) {

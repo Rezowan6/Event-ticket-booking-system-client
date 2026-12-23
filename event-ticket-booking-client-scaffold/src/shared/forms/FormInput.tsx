@@ -41,6 +41,7 @@ export function FormInput<T extends FieldValues>({
         autoComplete={autoComplete}
         disabled={disabled}
         readOnly={readOnly}
+        className={readOnly ? 'cursor-not-allowed bg-surface-muted' : undefined}
         invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         {...register(name)}
