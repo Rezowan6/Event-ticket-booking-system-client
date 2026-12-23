@@ -23,6 +23,8 @@ const menus: Record<UserRole, Item[]> = {
   ADMIN: [
     { label: 'Dashboard', href: APP_ROUTES.admin.dashboard, icon: LayoutDashboard },
     { label: 'Users', href: APP_ROUTES.admin.users, icon: Users },
+    { label: 'Events', href: APP_ROUTES.admin.events, icon: CalendarDays },
+    { label: 'Bookings', href: APP_ROUTES.admin.bookings, icon: Ticket },
     { label: 'Payments', href: APP_ROUTES.admin.payments, icon: CreditCard },
   ],
 };
