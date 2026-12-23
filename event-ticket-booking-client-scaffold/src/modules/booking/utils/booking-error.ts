@@ -17,3 +17,19 @@ export function getBookingCheckoutErrorMessage(error: unknown): string {
 export function isBookingAvailabilityConflict(error: unknown): boolean {
   return normalizeApiError(error).status === 409;
 }
+
+/**
+ * Start a fresh key only when the server confirms this attempt did not leave
+ * an active/ambiguous Checkout session behind. Ambiguous Stripe/network states
+ * must keep the same key for safe replay.
+ */
+export function shouldCreateNewCheckoutAttempt(error: unknown): boolean {
+  const apiError = normalizeApiError(error);
+  if (apiError.code === 'IDEMPOTENCY_CONFLICT') return true;
+
+  if (apiError.status === 409) {
+    return !/already complete or expired; booking status is being reconciled/i.test(apiError.message);
+  }
+
+  return apiError.status === 503 && /reservation was released/i.test(apiError.message);
+}

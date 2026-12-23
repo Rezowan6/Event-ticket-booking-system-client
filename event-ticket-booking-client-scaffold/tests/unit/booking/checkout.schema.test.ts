@@ -6,6 +6,8 @@ import {
   getSafeStripeCheckoutUrl,
 } from '@/modules/booking/utils/checkout.utils';
 import type { TicketType } from '@/shared/types/domain.types';
+import { ApiError } from '@/services/api/api-error';
+import { shouldCreateNewCheckoutAttempt } from '@/modules/booking/utils/booking-error';
 
 const tickets: TicketType[] = [
   {
@@ -101,5 +103,25 @@ describe('checkout selection utilities', () => {
       .toBe('https://checkout.stripe.com/c/pay/cs_test_123');
     expect(() => getSafeStripeCheckoutUrl('https://evil.example/checkout')).toThrow();
     expect(() => getSafeStripeCheckoutUrl('http://checkout.stripe.com/')).toThrow();
+  });
+});
+
+describe('checkout idempotency recovery policy', () => {
+  it('creates a new key after a definitive reservation release', () => {
+    expect(shouldCreateNewCheckoutAttempt(
+      new ApiError('Stripe Checkout could not be started. The ticket reservation was released', { status: 503 }),
+    )).toBe(true);
+  });
+
+  it('preserves the same key for an ambiguous checkout reconciliation state', () => {
+    expect(shouldCreateNewCheckoutAttempt(
+      new ApiError('Stripe Checkout Session is already complete or expired; booking status is being reconciled', { status: 409 }),
+    )).toBe(false);
+  });
+
+  it('creates a new key for a confirmed inventory conflict', () => {
+    expect(shouldCreateNewCheckoutAttempt(
+      new ApiError('Not enough tickets are available', { status: 409, code: 'INSUFFICIENT_INVENTORY' }),
+    )).toBe(true);
   });
 });

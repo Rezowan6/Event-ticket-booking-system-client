@@ -7,7 +7,11 @@ import { useAuthStore } from '@/modules/auth/store/auth.store';
 import { useBookingCheckout } from '../hooks/use-booking-checkout';
 import { buildCheckoutSelection, createCheckoutIdempotencyKey, getSafeStripeCheckoutUrl } from '../utils/checkout.utils';
 import { createBookingSchema, MAX_TICKETS_PER_BOOKING } from '../schemas/checkout.schema';
-import { getBookingCheckoutErrorMessage, isBookingAvailabilityConflict } from '../utils/booking-error';
+import {
+  getBookingCheckoutErrorMessage,
+  isBookingAvailabilityConflict,
+  shouldCreateNewCheckoutAttempt,
+} from '../utils/booking-error';
 import { APP_ROUTES } from '@/shared/constants/routes';
 import type { TicketType } from '@/shared/types/domain.types';
 import { formatMinorCurrency } from '@/shared/utils/money';
@@ -154,6 +158,9 @@ export function BookingCheckoutPanel({
       window.location.assign(getSafeStripeCheckoutUrl(result.checkoutUrl));
     } catch (error) {
       setCheckoutError(getBookingCheckoutErrorMessage(error));
+      if (shouldCreateNewCheckoutAttempt(error)) {
+        idempotencyAttempt.current = null;
+      }
       if (isBookingAvailabilityConflict(error)) {
         await onRetryAvailability();
       }
