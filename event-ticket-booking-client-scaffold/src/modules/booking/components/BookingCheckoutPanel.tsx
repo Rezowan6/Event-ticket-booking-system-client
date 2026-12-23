@@ -171,7 +171,10 @@ export function BookingCheckoutPanel({
         <div className="space-y-3">
           {tickets.map((ticket) => {
             const quantity = quantities[ticket.id] ?? 0;
-            const otherQuantity = selection.totalQuantity - quantity;
+            const otherQuantity = buildCheckoutSelection(tickets, {
+              ...quantities,
+              [ticket.id]: 0,
+            }).totalQuantity;
             const maxAllowed = Math.max(0, Math.min(ticket.availableQuantity, MAX_TICKETS_PER_BOOKING - otherQuantity));
             const soldOut = ticket.availableQuantity <= 0;
             return (
@@ -231,7 +234,7 @@ export function BookingCheckoutPanel({
       {checkoutError ? (
         <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-sm text-red-600">
           <p>{checkoutError}</p>
-          <p className="mt-1 text-xs">If the request timed out or the connection failed, retry uses the same idempotency key to avoid creating a duplicate booking.</p>
+          <p className="mt-1 text-xs">For ambiguous network or timeout failures, retry uses the same idempotency key to avoid creating a duplicate booking.</p>
           <Button className="mt-3" size="sm" variant="outline" onClick={onRetryAvailability}>Refresh availability</Button>
         </div>
       ) : null}
