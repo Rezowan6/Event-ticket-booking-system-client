@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { ShieldAlert } from 'lucide-react';
 import { APP_ROUTES } from '@/shared/constants/routes';
-import { Button } from '@/shared/components/ui/Button';
 
 export default function ForbiddenPage() {
   return (
@@ -10,7 +9,7 @@ export default function ForbiddenPage() {
         <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-red-500/10 text-red-500"><ShieldAlert size={28} aria-hidden="true" /></span>
         <h1 className="mt-5 text-2xl font-semibold text-foreground">Access denied</h1>
         <p className="mt-2 text-sm leading-6 text-muted">Your account does not have permission to open this page. If you believe this is a mistake, contact the event platform administrator.</p>
-        <Link href={APP_ROUTES.dashboard} className="mt-6 inline-flex"><Button>Go to my dashboard</Button></Link>
+        <Link href={APP_ROUTES.dashboard} className="mt-6 inline-flex items-center justify-center rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-brand-foreground transition hover:opacity-90">Go to my dashboard</Link>
       </section>
     </main>
   );

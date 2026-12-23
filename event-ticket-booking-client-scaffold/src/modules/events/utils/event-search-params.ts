@@ -24,10 +24,11 @@ export function parseEventSearchParams(search: SearchRecord): EventListParams {
   const from = validDateTime(first(search.from));
   const rawTo = validDateTime(first(search.to));
   const to = from && rawTo && new Date(rawTo) < new Date(from) ? undefined : rawTo;
+  const cityValue = first(search.city)?.trim();
 
   return {
     ...(first(search.search)?.trim() ? { search: first(search.search)!.trim().slice(0, 100) } : {}),
-    ...(first(search.city)?.trim() ? { city: first(search.city)!.trim().slice(0, 100) } : {}),
+    ...(cityValue && cityValue.length >= 2 ? { city: cityValue.slice(0, 100) } : {}),
     ...(categoryValue && categories.has(categoryValue as EventCategory) ? { category: categoryValue as EventCategory } : {}),
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
