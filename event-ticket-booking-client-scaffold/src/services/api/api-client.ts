@@ -1,12 +1,9 @@
-import axios from 'axios';
+import axios, { type AxiosRequestConfig } from 'axios';
 import type { ApiResponse } from '@/shared/types/api.types';
 import { getPublicEnv } from '@/shared/config/env';
 import { getAccessToken } from './access-token';
 
-const { apiBaseUrl } = getPublicEnv();
-
 export const apiClient = axios.create({
-  baseURL: apiBaseUrl,
   timeout: 15_000,
   withCredentials: true,
   headers: {
@@ -16,6 +13,9 @@ export const apiClient = axios.create({
 });
 
 apiClient.interceptors.request.use((config) => {
+  // Resolve environment lazily to avoid build-time env failures.
+  config.baseURL ??= getPublicEnv().apiBaseUrl;
+
   const token = getAccessToken();
 
   if (token) {
@@ -27,14 +27,7 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-/**
- * Returns the server's `data` property.
- * Pagination metadata is available through `meta` in the full response
- * when callers need it.
- */
-export async function apiRequest<T>(
-  request: Parameters<typeof apiClient.request>[0],
-): Promise<ApiResponse<T>> {
+export async function apiRequest<T>(request: AxiosRequestConfig): Promise<ApiResponse<T>> {
   const response = await apiClient.request<ApiResponse<T>>(request);
   return response.data;
 }

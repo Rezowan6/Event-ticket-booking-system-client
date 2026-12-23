@@ -205,25 +205,3 @@ export interface BookingSummary {
   createdAt: string;
   updatedAt: string;
 }
-
-export interface TicketSummary {
-  id: string;
-  status: TicketStatus;
-  qrPayload: string | null;
-  createdAt: string;
-  event: {
-    id: string;
-    title: string;
-    startsAt: string;
-    endsAt: string;
-    venue: string;
-    city: string;
-  };
-  bookingItem: {
-    ticketNameSnapshot: string;
-    booking: {
-      bookingCode: string;
-      status: BookingStatus;
-    };
-  };
-}
