@@ -167,6 +167,11 @@ export interface CreateBookingResponse {
   items: BookingItem[];
   payments: BookingPayment[];
 }
+export interface BookingDetail extends BookingSummary {
+  holdExpiresAt: string | null;
+  items: BookingItem[];
+  payments: BookingPayment[];
+}
 export interface BookingSummary {
   id: string;
   bookingCode: string;
