@@ -1,0 +1,1 @@
+export default function AdminUsersPage() { return <section className="rounded-2xl border border-border bg-surface p-6"><h1 className="text-xl font-semibold">Users</h1><p className="mt-2 text-sm text-muted">User management is scheduled for the Admin Management phase.</p></section>; }

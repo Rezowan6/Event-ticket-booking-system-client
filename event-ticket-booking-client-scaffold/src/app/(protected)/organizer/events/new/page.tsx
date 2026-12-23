@@ -1,0 +1,1 @@
+export default function CreateEventPage() { return <section className="rounded-2xl border border-border bg-surface p-6"><h1 className="text-xl font-semibold">Create event</h1><p className="mt-2 text-sm text-muted">The event creation form is scheduled for the Organizer Event CRUD phase.</p></section>; }

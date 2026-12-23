@@ -1,0 +1,1 @@
+export default function AdminPaymentsPage() { return <section className="rounded-2xl border border-border bg-surface p-6"><h1 className="text-xl font-semibold">Payments</h1><p className="mt-2 text-sm text-muted">Platform payment overview is scheduled for the Admin Management phase.</p></section>; }

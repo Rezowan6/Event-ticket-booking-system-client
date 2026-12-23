@@ -1,77 +1,38 @@
 'use client';
-
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  CalendarDays,
-  CreditCard,
-  LayoutDashboard,
-  Ticket,
-  Users,
-  type LucideIcon,
-} from 'lucide-react';
+import { CalendarDays, LayoutDashboard, Ticket, CreditCard, Users, PlusCircle } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { UserRole } from '@/shared/types/domain.types';
 import { APP_ROUTES } from '@/shared/constants/routes';
-
-interface NavigationItem {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-}
-
-const navigation: Record<UserRole, NavigationItem[]> = {
+interface Item { label: string; href: string; icon: LucideIcon }
+const menus: Record<UserRole, Item[]> = {
   ATTENDEE: [
     { label: 'Dashboard', href: APP_ROUTES.attendee.dashboard, icon: LayoutDashboard },
-    { label: 'Explore Events', href: APP_ROUTES.events, icon: CalendarDays },
-    { label: 'My Bookings', href: APP_ROUTES.attendee.bookings, icon: Ticket },
-    { label: 'My Tickets', href: APP_ROUTES.attendee.tickets, icon: Ticket },
+    { label: 'Bookings', href: APP_ROUTES.attendee.bookings, icon: CalendarDays },
+    { label: 'Tickets', href: APP_ROUTES.attendee.tickets, icon: Ticket },
     { label: 'Payments', href: APP_ROUTES.attendee.payments, icon: CreditCard },
   ],
-
   ORGANIZER: [
     { label: 'Dashboard', href: APP_ROUTES.organizer.dashboard, icon: LayoutDashboard },
     { label: 'My Events', href: APP_ROUTES.organizer.events, icon: CalendarDays },
+    { label: 'Create Event', href: APP_ROUTES.organizer.createEvent, icon: PlusCircle },
   ],
-
   ADMIN: [
     { label: 'Dashboard', href: APP_ROUTES.admin.dashboard, icon: LayoutDashboard },
     { label: 'Users', href: APP_ROUTES.admin.users, icon: Users },
     { label: 'Payments', href: APP_ROUTES.admin.payments, icon: CreditCard },
   ],
 };
-
-interface RoleNavigationProps {
-  role: UserRole;
-  onNavigate?: () => void;
-}
-
-export function RoleNavigation({ role, onNavigate }: RoleNavigationProps) {
+export function RoleNavigation({ role, onNavigate, compact = false }: { role: UserRole; onNavigate?: () => void; compact?: boolean }) {
   const pathname = usePathname();
-
-  return (
-    <nav aria-label="Main navigation" className="space-y-1">
-      {navigation[role].map((item) => {
-        const Icon = item.icon;
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            aria-current={active ? 'page' : undefined}
-            className={[
-              'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors',
-              active
-                ? 'bg-brand text-brand-foreground'
-                : 'text-muted hover:bg-surface-muted hover:text-foreground',
-            ].join(' ')}
-          >
-            <Icon size={18} aria-hidden="true" />
-            <span>{item.label}</span>
-          </Link>
-        );
-      })}
-    </nav>
-  );
+  return <nav aria-label="Main navigation" className={compact ? 'grid grid-cols-4 gap-1' : 'space-y-1'}>
+    {menus[role].map(({ label, href, icon: Icon }) => {
+      const active = pathname === href || pathname.startsWith(href + '/');
+      const classes = compact
+        ? 'flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium ' + (active ? 'bg-brand/10 text-brand' : 'text-muted hover:bg-surface-muted')
+        : 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ' + (active ? 'bg-brand/10 font-semibold text-brand' : 'text-muted hover:bg-surface-muted hover:text-foreground');
+      return <Link key={href} href={href} onClick={onNavigate} aria-current={active ? 'page' : undefined} className={classes}><Icon size={compact ? 20 : 18} aria-hidden="true" /><span className={compact ? 'max-w-full truncate' : ''}>{label}</span></Link>;
+    })}
+  </nav>;
 }
