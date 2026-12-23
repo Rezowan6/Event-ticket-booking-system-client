@@ -1,1 +1,7 @@
-export default function OrganizerEventsPage() { return <section className="rounded-2xl border border-border bg-surface p-6"><h1 className="text-xl font-semibold">My events</h1><p className="mt-2 text-sm text-muted">Event management is scheduled for the Organizer Event CRUD phase.</p></section>; }
+import { Suspense } from 'react';
+import { PageLoader } from '@/shared/components/feedback/PageLoader';
+import { OrganizerEventsPage } from '@/modules/events/components/OrganizerEventsPage';
+
+export default function OrganizerEventsRoute() {
+  return <Suspense fallback={<PageLoader label="Loading your events..." />}><OrganizerEventsPage /></Suspense>;
+}

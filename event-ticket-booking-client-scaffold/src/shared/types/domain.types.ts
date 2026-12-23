@@ -57,6 +57,14 @@ export interface EventSummary {
 export interface EventDetail extends EventSummary {
   organizer?: { id: string; name: string };
 }
+export interface OrganizerEvent extends EventDetail {
+  status: EventStatus;
+}
+export interface OrganizerEventListParams {
+  status?: EventStatus;
+  page?: number;
+  pageSize?: number;
+}
 export interface EventListParams {
   search?: string;
   city?: string;
