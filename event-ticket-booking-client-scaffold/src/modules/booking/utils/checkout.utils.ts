@@ -67,7 +67,13 @@ export function getSafeStripeCheckoutUrl(value: string): string {
     throw new Error('The server returned an invalid Stripe Checkout URL.');
   }
 
-  if (url.protocol !== 'https:' || url.hostname !== 'checkout.stripe.com') {
+  if (
+    url.protocol !== 'https:' ||
+    url.hostname !== 'checkout.stripe.com' ||
+    url.port !== '' ||
+    url.username !== '' ||
+    url.password !== ''
+  ) {
     throw new Error('The server returned an unexpected Checkout destination.');
   }
 

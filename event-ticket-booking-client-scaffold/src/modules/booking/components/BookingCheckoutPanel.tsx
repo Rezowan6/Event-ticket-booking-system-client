@@ -7,7 +7,8 @@ import { useAuthStore } from '@/modules/auth/store/auth.store';
 import { useBookingCheckout } from '../hooks/use-booking-checkout';
 import { buildCheckoutSelection, createCheckoutIdempotencyKey, getSafeStripeCheckoutUrl } from '../utils/checkout.utils';
 import { MAX_TICKETS_PER_BOOKING } from '../schemas/checkout.schema';
-import { normalizeApiError } from '@/services/api/api-error';
+import { getBookingCheckoutErrorMessage, isBookingAvailabilityConflict } from '../utils/booking-error';
+import { createBookingSchema } from '../schemas/checkout.schema';
 import { APP_ROUTES } from '@/shared/constants/routes';
 import type { TicketType } from '@/shared/types/domain.types';
 import { formatMinorCurrency } from '@/shared/utils/money';
@@ -19,13 +20,14 @@ import { EmptyState } from '@/shared/components/feedback/EmptyState';
 interface BookingCheckoutPanelProps {
   eventId: string;
   eventStartsAt: string;
+  eventTimezone: string;
   tickets: TicketType[];
   isLoading: boolean;
   loadError: unknown;
   onRetryAvailability: () => void;
 }
 
-function getSalesWindowLabel(ticket: TicketType): string {
+function getSalesWindowLabel(ticket: TicketType, timezone: string): string {
   const now = Date.now();
   if (ticket.salesStartAt && new Date(ticket.salesStartAt).getTime() > now) {
     return `Sales open ${new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ticket.salesStartAt))}`;
@@ -38,6 +40,7 @@ function getSalesWindowLabel(ticket: TicketType): string {
 export function BookingCheckoutPanel({
   eventId,
   eventStartsAt,
+  eventTimezone,
   tickets,
   isLoading,
   loadError,
@@ -82,7 +85,7 @@ export function BookingCheckoutPanel({
   }, [tickets]);
 
   const eventHasStarted = new Date(eventStartsAt).getTime() <= Date.now();
-  const isAttendee = user?.role === 'ATTENDEE';
+  const isAttendee = user?.role === 'ATTENDEE' && user.status === 'ACTIVE';
   const isBusy = mutation.isPending;
   const selectedTicketRows = selection.items.map((item) => ({
     item,
@@ -119,9 +122,7 @@ export function BookingCheckoutPanel({
 
     try {
       const payload = { items: selection.items };
-      const validatedPayload = await import('../schemas/checkout.schema').then(({ createBookingSchema }) =>
-        createBookingSchema.parseAsync(payload),
-      );
+      const validatedPayload = createBookingSchema.parse(payload);
       if (
         !idempotencyAttempt.current ||
         idempotencyAttempt.current.signature !== selectionSignature
@@ -139,9 +140,8 @@ export function BookingCheckoutPanel({
       });
       window.location.assign(getSafeStripeCheckoutUrl(result.checkoutUrl));
     } catch (error) {
-      const apiError = normalizeApiError(error);
-      setCheckoutError(apiError.message);
-      if (apiError.status === 409) {
+      setCheckoutError(getBookingCheckoutErrorMessage(error));
+      if (isBookingAvailabilityConflict(error)) {
         await onRetryAvailability();
       }
     }
@@ -180,7 +180,7 @@ export function BookingCheckoutPanel({
                   <div className="min-w-0">
                     <h3 className="font-semibold text-foreground">{ticket.name}</h3>
                     {ticket.description ? <p className="mt-1 text-xs leading-5 text-muted">{ticket.description}</p> : null}
-                    <p className="mt-2 text-xs text-muted">{getSalesWindowLabel(ticket)}</p>
+                    <p className="mt-2 text-xs text-muted">{getSalesWindowLabel(ticket, eventTimezone)}</p>
                   </div>
                   <p className="shrink-0 text-sm font-bold text-foreground">{formatMinorCurrency(ticket.priceAmount, ticket.currency)}</p>
                 </div>
@@ -219,7 +219,7 @@ export function BookingCheckoutPanel({
           <div className="flex items-center justify-between border-t border-border pt-3">
             <span className="font-semibold text-foreground">Estimated total</span>
             <span className="text-lg font-bold text-foreground">
-              {selection.currency ? formatMinorCurrency(selection.totalAmount, selection.currency) : '—'}
+              {selection.hasCurrencyMismatch ? 'Multiple currencies' : selection.currency ? formatMinorCurrency(selection.totalAmount, selection.currency) : '—'}
             </span>
           </div>
           <p className="text-xs leading-5 text-muted">Final price and inventory are recalculated and reserved by the server. This summary is an estimate only.</p>
@@ -243,7 +243,7 @@ export function BookingCheckoutPanel({
           Sign in to book <ArrowRight size={16} />
         </Link>
       ) : !isAttendee ? (
-        <p className="rounded-xl border border-border p-3 text-sm text-muted">Only attendee accounts can book tickets. Switch to an attendee account to continue.</p>
+        <p className="rounded-xl border border-border p-3 text-sm text-muted">An active attendee account is required to book tickets. Switch to an active attendee account to continue.</p>
       ) : (
         <Button fullWidth disabled={!canCheckout || isLoading || Boolean(loadError)} onClick={() => void startCheckout()}>
           {isBusy ? 'Creating secure checkout...' : checkoutError ? 'Retry checkout' : 'Continue to secure checkout'}

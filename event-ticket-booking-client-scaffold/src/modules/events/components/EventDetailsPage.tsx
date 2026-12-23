@@ -44,6 +44,7 @@ export function EventDetailsPage({ eventId }: { eventId: string }) {
           <BookingCheckoutPanel
             eventId={event.id}
             eventStartsAt={event.startsAt}
+            eventTimezone={event.timezone}
             tickets={tickets}
             isLoading={ticketQuery.isPending}
             loadError={ticketQuery.isError ? ticketQuery.error : null}
