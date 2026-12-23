@@ -6,7 +6,7 @@
 - Users: search, role/status filters, sorting, pagination, role change and block/unblock confirmation. Self-mutations are disabled in the UI; server-side checks remain authoritative.
 - Events: read-only platform list with search, status/category filters, sort and pagination.
 - Bookings: search, status/currency filters, sort and pagination; displays safe buyer, event snapshots and payment attempts.
-- Payments: status/currency/search/date filters and eligible Payment Review full-refund action. UI states clearly that refund completion is webhook-driven.
+- Payments: status/currency/search/date/minor-unit amount filters and eligible Payment Review full-refund action. UI states clearly that refund completion is webhook-driven.
 
 ## Architecture and reuse
 
