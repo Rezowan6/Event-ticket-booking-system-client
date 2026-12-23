@@ -10,6 +10,7 @@ interface FormInputProps<T extends FieldValues> {
   placeholder?: string;
   autoComplete?: string;
   required?: boolean;
+  disabled?: boolean;
 }
 
 export function FormInput<T extends FieldValues>({
@@ -21,6 +22,7 @@ export function FormInput<T extends FieldValues>({
   placeholder,
   autoComplete,
   required,
+  disabled,
 }: FormInputProps<T>) {
   const errorId = `${String(name)}-error`;
 
@@ -30,17 +32,16 @@ export function FormInput<T extends FieldValues>({
         {label}
         {required ? <span className="ml-1 text-red-500">*</span> : null}
       </label>
-
       <Input
         id={String(name)}
         type={type}
         placeholder={placeholder}
         autoComplete={autoComplete}
+        disabled={disabled}
         invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         {...register(name)}
       />
-
       {error ? (
         <p id={errorId} role="alert" className="text-xs text-red-500">
           {error}

@@ -9,13 +9,15 @@ export const ticketTypeFormSchema = z.object({
   description: z.string().trim().max(5_000, 'Description cannot exceed 5,000 characters.'),
   price: z.string().trim().min(1, 'Ticket price is required.'),
   currency: z.string().trim().regex(/^[a-zA-Z]{3}$/, 'Enter a 3-letter ISO currency code.'),
-  totalQuantity: z.coerce.number().int().min(1, 'At least one ticket is required.').max(MAX_INTEGER_AMOUNT),
+  totalQuantity: z.string().trim().regex(/^\d+$/, 'Enter a whole-number capacity.').transform(Number)
+    .pipe(z.number().int().min(1, 'At least one ticket is required.').max(MAX_INTEGER_AMOUNT)),
   salesStartAt: z.string(),
   salesEndAt: z.string(),
   isActive: z.boolean(),
 });
 
-export type TicketTypeFormValues = z.infer<typeof ticketTypeFormSchema>;
+export type TicketTypeFormValues = z.input<typeof ticketTypeFormSchema>;
+export type ValidatedTicketTypeFormValues = z.output<typeof ticketTypeFormSchema>;
 
 export function buildTicketTypeFormSchema(options: {
   eventStartsAt: string;

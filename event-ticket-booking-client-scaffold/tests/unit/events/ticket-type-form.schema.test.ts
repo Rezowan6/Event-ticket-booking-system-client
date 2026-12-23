@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { buildTicketTypeFormSchema } from '@/modules/events/schemas/ticket-type.schema';
 import { parseMajorToMinorUnits, formatMinorCurrency } from '@/shared/utils/money';
 
-const eventStartsAt = '2027-03-15T03:00:00.000Z';
 const schema = buildTicketTypeFormSchema({
-  eventStartsAt,
+  eventStartsAt: '2027-03-15T03:00:00.000Z',
   timezone: 'Asia/Dhaka',
   committedQuantity: 4,
   editing: true,
@@ -15,7 +14,7 @@ const validValues = {
   description: 'Standard entry ticket',
   price: '1500.50',
   currency: 'bdt',
-  totalQuantity: 10,
+  totalQuantity: '10',
   salesStartAt: '2027-03-01T09:00',
   salesEndAt: '2027-03-14T22:00',
   isActive: true,
@@ -27,7 +26,7 @@ describe('ticket type form schema', () => {
   });
 
   it('rejects capacity below reserved plus sold tickets', () => {
-    const result = schema.safeParse({ ...validValues, totalQuantity: 3 });
+    const result = schema.safeParse({ ...validValues, totalQuantity: '3' });
     expect(result.success).toBe(false);
   });
 

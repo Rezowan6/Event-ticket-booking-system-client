@@ -14,7 +14,11 @@ import { applyApiFieldErrors } from '@/modules/auth/utils/apply-api-field-errors
 import { FormInput } from '@/shared/forms/FormInput';
 import { FormTextarea } from '@/shared/forms/FormTextarea';
 import { Button } from '@/shared/components/ui/Button';
-import { buildTicketTypeFormSchema, type TicketTypeFormValues } from '../schemas/ticket-type.schema';
+import {
+  buildTicketTypeFormSchema,
+  type TicketTypeFormValues,
+  type ValidatedTicketTypeFormValues,
+} from '../schemas/ticket-type.schema';
 import {
   toCreateTicketTypeRequest,
   toTicketTypeFormValues,
@@ -25,6 +29,7 @@ interface TicketTypeFormProps {
   event: OrganizerEvent;
   ticketType?: TicketType;
   currencyLocked: boolean;
+  currencyFallback?: string;
   submitting: boolean;
   onSubmit: (payload: CreateTicketTypeRequest | UpdateTicketTypeRequest) => Promise<void>;
 }
@@ -33,6 +38,7 @@ export function TicketTypeForm({
   event,
   ticketType,
   currencyLocked,
+  currencyFallback = '',
   submitting,
   onSubmit,
 }: TicketTypeFormProps) {
@@ -52,14 +58,14 @@ export function TicketTypeForm({
     reset,
     setError,
     formState: { errors },
-  } = useForm<TicketTypeFormValues>({
+  } = useForm<TicketTypeFormValues, unknown, ValidatedTicketTypeFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: toTicketTypeFormValues(ticketType, event.timezone),
+    defaultValues: toTicketTypeFormValues(ticketType, event.timezone, currencyFallback),
   });
 
   useEffect(() => {
-    reset(toTicketTypeFormValues(ticketType, event.timezone));
-  }, [ticketType, event.timezone, reset]);
+    reset(toTicketTypeFormValues(ticketType, event.timezone, currencyFallback));
+  }, [ticketType, event.timezone, currencyFallback, reset]);
 
   const submit = handleSubmit(async (values) => {
     try {

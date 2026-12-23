@@ -45,3 +45,13 @@ export function formatMinorCurrency(amount: number, currency: string, locale = '
     maximumFractionDigits: fractionDigits,
   }).format(amount / 10 ** fractionDigits);
 }
+
+export function formatMinorAmountInput(amount: number, currency: string): string {
+  const fractionDigits = getCurrencyFractionDigits(currency);
+  return new Intl.NumberFormat('en', {
+    style: 'decimal',
+    useGrouping: false,
+    minimumFractionDigits: 0,
+    maximumFractionDigits: fractionDigits,
+  }).format(amount / 10 ** fractionDigits);
+}

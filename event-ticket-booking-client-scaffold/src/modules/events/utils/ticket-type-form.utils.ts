@@ -3,43 +3,28 @@ import type {
   TicketType,
   UpdateTicketTypeRequest,
 } from '@/shared/types/domain.types';
-import { parseMajorToMinorUnits } from '@/shared/utils/money';
+import { formatMinorAmountInput, parseMajorToMinorUnits } from '@/shared/utils/money';
 import { toLocalDateTimeInput, zonedDateTimeToIso } from './event-form.utils';
-import type { TicketTypeFormValues } from '../schemas/ticket-type.schema';
+import type { ValidatedTicketTypeFormValues, TicketTypeFormValues } from '../schemas/ticket-type.schema';
 
 export function toTicketTypeFormValues(
   ticketType: TicketType | undefined,
   timezone: string,
+  fallbackCurrency = '',
 ): TicketTypeFormValues {
   return {
     name: ticketType?.name ?? '',
     description: ticketType?.description ?? '',
-    price: ticketType ? formatAmountInput(ticketType.priceAmount, ticketType.currency) : '',
-    currency: ticketType?.currency ?? '',
-    totalQuantity: ticketType?.totalQuantity ?? 1,
+    price: ticketType ? formatMinorAmountInput(ticketType.priceAmount, ticketType.currency) : '',
+    currency: ticketType?.currency ?? fallbackCurrency,
+    totalQuantity: String(ticketType?.totalQuantity ?? 1),
     salesStartAt: toLocalDateTimeInput(ticketType?.salesStartAt, timezone),
     salesEndAt: toLocalDateTimeInput(ticketType?.salesEndAt, timezone),
     isActive: ticketType?.isActive ?? true,
   };
 }
 
-function formatAmountInput(amount: number, currency: string): string {
-  const formatted = new Intl.NumberFormat('en', {
-    style: 'decimal',
-    useGrouping: false,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: new Intl.NumberFormat('en', {
-      style: 'currency',
-      currency: currency.toUpperCase(),
-    }).resolvedOptions().maximumFractionDigits,
-  }).format(amount / 10 ** new Intl.NumberFormat('en', {
-    style: 'currency',
-    currency: currency.toUpperCase(),
-  }).resolvedOptions().maximumFractionDigits);
-  return formatted;
-}
-
-function getSalesWindow(values: TicketTypeFormValues, timezone: string) {
+function getSalesWindow(values: ValidatedTicketTypeFormValues, timezone: string) {
   return {
     ...(values.salesStartAt ? { salesStartAt: zonedDateTimeToIso(values.salesStartAt, timezone) } : {}),
     ...(values.salesEndAt ? { salesEndAt: zonedDateTimeToIso(values.salesEndAt, timezone) } : {}),
@@ -47,7 +32,7 @@ function getSalesWindow(values: TicketTypeFormValues, timezone: string) {
 }
 
 export function toCreateTicketTypeRequest(
-  values: TicketTypeFormValues,
+  values: ValidatedTicketTypeFormValues,
   timezone: string,
 ): CreateTicketTypeRequest {
   return {
@@ -61,7 +46,7 @@ export function toCreateTicketTypeRequest(
 }
 
 export function toUpdateTicketTypeRequest(
-  values: TicketTypeFormValues,
+  values: ValidatedTicketTypeFormValues,
   timezone: string,
 ): UpdateTicketTypeRequest {
   return {
