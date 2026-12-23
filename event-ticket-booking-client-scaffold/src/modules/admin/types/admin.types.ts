@@ -43,7 +43,7 @@ export interface AdminDashboard {
   bookingStatuses: Record<string, number>;
   paymentSummaryByStatusAndCurrency: Array<{ status: PaymentStatus; currency: string; amount: number; count: number }>;
   paymentTotalsByCurrency: Array<{ currency: string; grossCapturedAmount: number; refundedAmount: number; refundPendingAmount: number; netCapturedAmount: number }>;
-  recentPayments: AdminPayment[];
+  recentPayments: Array<{ id: string; status: PaymentStatus; amount: number; currency: string; createdAt: string; booking: { id: string; bookingCode: string; status: BookingStatus; buyer: { id: string; name: string; email: string } } }>;
   recentActions: Array<{ id: string; action: string; entityType: string; entityId: string; createdAt: string; actor: { id: string; name: string } | null }>;
 }
 export interface AdminRefundResult { bookingId: string; bookingStatus: 'REFUND_PENDING'; paymentStatus: 'REFUND_PENDING' }
