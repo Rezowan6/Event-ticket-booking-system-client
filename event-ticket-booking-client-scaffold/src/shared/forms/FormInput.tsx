@@ -11,6 +11,7 @@ interface FormInputProps<T extends FieldValues> {
   autoComplete?: string;
   required?: boolean;
   disabled?: boolean;
+  readOnly?: boolean;
 }
 
 export function FormInput<T extends FieldValues>({
@@ -23,6 +24,7 @@ export function FormInput<T extends FieldValues>({
   autoComplete,
   required,
   disabled,
+  readOnly,
 }: FormInputProps<T>) {
   const errorId = `${String(name)}-error`;
 
@@ -38,6 +40,7 @@ export function FormInput<T extends FieldValues>({
         placeholder={placeholder}
         autoComplete={autoComplete}
         disabled={disabled}
+        readOnly={readOnly}
         invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         {...register(name)}

@@ -103,7 +103,7 @@ export function TicketTypeForm({
           register={register}
           error={errors.currency?.message}
           required
-          disabled={currencyLocked}
+          readOnly={currencyLocked}
           placeholder="e.g. bdt"
         />
         <FormInput<TicketTypeFormValues>
