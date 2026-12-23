@@ -17,6 +17,18 @@ export const queryKeys = {
     me: () => [...queryKeys.dashboard.all, 'me'] as const,
   },
 
+  adminEvents: {
+    all: ['admin-events'] as const,
+    lists: () => [...queryKeys.adminEvents.all, 'list'] as const,
+    list: (params?: unknown) => [...queryKeys.adminEvents.lists(), params] as const,
+  },
+
+  adminBookings: {
+    all: ['admin-bookings'] as const,
+    lists: () => [...queryKeys.adminBookings.all, 'list'] as const,
+    list: (params?: unknown) => [...queryKeys.adminBookings.lists(), params] as const,
+  },
+
   events: {
     all: ['events'] as const,
     lists: () => [...queryKeys.events.all, 'list'] as const,
