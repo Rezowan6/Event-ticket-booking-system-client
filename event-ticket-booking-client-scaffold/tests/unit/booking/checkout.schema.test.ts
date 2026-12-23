@@ -119,6 +119,12 @@ describe('checkout idempotency recovery policy', () => {
     )).toBe(false);
   });
 
+  it('preserves the same key when Stripe checkout creation has an unknown outcome', () => {
+    expect(shouldCreateNewCheckoutAttempt(
+      new ApiError('Checkout creation outcome is still unknown. A new Stripe Session will not be created; payment review is required after the original hold expires', { status: 409 }),
+    )).toBe(false);
+  });
+
   it('creates a new key for a confirmed inventory conflict', () => {
     expect(shouldCreateNewCheckoutAttempt(
       new ApiError('Not enough tickets are available', { status: 409, code: 'INSUFFICIENT_INVENTORY' }),

@@ -28,7 +28,9 @@ export function shouldCreateNewCheckoutAttempt(error: unknown): boolean {
   if (apiError.code === 'IDEMPOTENCY_CONFLICT') return true;
 
   if (apiError.status === 409) {
-    return !/already complete or expired; booking status is being reconciled/i.test(apiError.message);
+    return !/unknown|reconcil|in progress|payment review|retry with the same idempotency-key|already complete or expired/i.test(
+      apiError.message,
+    );
   }
 
   return apiError.status === 503 && /reservation was released/i.test(apiError.message);
