@@ -71,7 +71,7 @@ export function OrganizerEventDetailPage({ eventId }: { eventId: string }) {
             <div className="grid gap-3 rounded-2xl border border-border bg-background p-4 text-sm sm:grid-cols-2"><div><p className="text-xs text-muted">Starts</p><p className="mt-1 font-medium">{startLabel}</p></div><div><p className="text-xs text-muted">Ends</p><p className="mt-1 font-medium">{endLabel}</p></div><div><p className="text-xs text-muted">Category</p><p className="mt-1 font-medium capitalize">{event.category}</p></div><div><p className="text-xs text-muted">Public URL slug</p><p className="mt-1 break-all font-medium">{event.slug}</p></div></div>
           </div>
           <aside className="h-fit space-y-3 rounded-2xl border border-border bg-background p-4">
-            <Button fullWidth variant="outline" onClick={() => router.push(APP_ROUTES.organizer.eventCheckIn(event.id))}><ScanLine size={16} /> Ticket check-in</Button>
+            {event.status === 'PUBLISHED' ? <Button fullWidth variant="outline" onClick={() => router.push(APP_ROUTES.organizer.eventCheckIn(event.id))}><ScanLine size={16} /> Ticket check-in</Button> : null}
             <Button fullWidth variant="outline" onClick={() => router.push(APP_ROUTES.organizer.editEvent(event.id))}><Pencil size={16} /> Edit event</Button>
             {event.status === 'DRAFT' ? <Button fullWidth onClick={() => setConfirmation('publish')}><Send size={16} /> Publish event</Button> : null}
             {event.status === 'PUBLISHED' ? <Button fullWidth variant="danger" onClick={() => setConfirmation('cancel')}><Ban size={16} /> Cancel event</Button> : null}
