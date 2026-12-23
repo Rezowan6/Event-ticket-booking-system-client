@@ -22,8 +22,11 @@ export function EventDiscoveryPage() {
   const paramsRecord = useMemo(() => Object.fromEntries(searchParams.entries()), [searchParams]);
   const params = useMemo(() => parseEventSearchParams(paramsRecord), [paramsRecord]);
   const currentSearch = params.search ?? '';
+  const currentCity = params.city ?? '';
   const [searchDraftState, setSearchDraftState] = useState({ source: currentSearch, value: currentSearch });
+  const [cityDraftState, setCityDraftState] = useState({ source: currentCity, value: currentCity });
   const searchDraft = searchDraftState.source === currentSearch ? searchDraftState.value : currentSearch;
+  const cityDraft = cityDraftState.source === currentCity ? cityDraftState.value : currentCity;
   const eventsQuery = usePublicEvents(params);
 
   const updateParams = useCallback((patch: Partial<EventListParams>) => {
@@ -46,8 +49,18 @@ export function EventDiscoveryPage() {
     return () => window.clearTimeout(timer);
   }, [searchDraft, currentSearch, updateParams]);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const city = cityDraft.trim();
+      if (city.length >= 2 && city !== currentCity) updateParams({ city, page: 1 });
+      else if (!city && currentCity) updateParams({ city: undefined, page: 1 });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [cityDraft, currentCity, updateParams]);
+
   function clearFilters() {
     setSearchDraftState({ source: currentSearch, value: '' });
+    setCityDraftState({ source: currentCity, value: '' });
     router.replace(pathname, { scroll: false });
   }
 
@@ -72,7 +85,7 @@ export function EventDiscoveryPage() {
         <aside className="h-fit space-y-4 rounded-2xl border border-border bg-surface p-5">
           <div className="flex items-center gap-2"><SlidersHorizontal size={17} className="text-brand" /><h2 className="font-semibold text-foreground">Filters</h2></div>
           <label className="block space-y-2 text-sm font-medium text-foreground">City
-            <Input placeholder="e.g. Dhaka" value={params.city ?? ''} onChange={(event) => updateParams({ city: event.target.value.trim().length >= 2 ? event.target.value.trim() : undefined, page: 1 })} />
+            <Input placeholder="e.g. Dhaka" value={cityDraft} onChange={(event) => setCityDraftState({ source: currentCity, value: event.target.value })} />
           </label>
           <label className="block space-y-2 text-sm font-medium text-foreground">Category
             <Select value={params.category ?? ''} onChange={(event) => updateParams({ category: (event.target.value || undefined) as EventListParams['category'], page: 1 })}>
