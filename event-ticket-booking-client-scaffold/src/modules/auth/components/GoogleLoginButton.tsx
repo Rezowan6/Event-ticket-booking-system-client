@@ -31,7 +31,10 @@ export function GoogleLoginButton() {
 
   if (!googleClientId) {
     return (
-      <p role="status" className="text-muted rounded-xl border border-dashed border-border p-3 text-center text-xs">
+      <p
+        role="status"
+        className="text-muted rounded-xl border border-dashed border-border p-3 text-center text-xs"
+      >
         Google sign-in is not configured. Set NEXT_PUBLIC_GOOGLE_CLIENT_ID to enable it.
       </p>
     );
@@ -53,7 +56,12 @@ export function GoogleLoginButton() {
             return;
           }
 
-          appToast.error(new Error('The Google sign-in popup could not be opened. Please try again.'));
+          appToast.error(
+            new Error('The Google sign-in popup could not be opened. Please try again.'),
+          );
+        }}
+        onScriptLoadError={() => {
+          appToast.error(new Error('Google sign-in could not load. Check your connection.'));
         }}
         theme="outline"
         size="large"
