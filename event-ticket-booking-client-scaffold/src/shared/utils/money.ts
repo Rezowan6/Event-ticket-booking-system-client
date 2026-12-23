@@ -1,10 +1,12 @@
 const MAX_MINOR_AMOUNT = 2_147_483_647;
 
 export function getCurrencyFractionDigits(currency: string): number {
-  return new Intl.NumberFormat('en', {
-    style: 'currency',
-    currency: currency.toUpperCase(),
-  }).resolvedOptions().maximumFractionDigits;
+  return (
+    new Intl.NumberFormat('en', {
+      style: 'currency',
+      currency: currency.toUpperCase(),
+    }).resolvedOptions().maximumFractionDigits ?? 2
+  );
 }
 
 /**
