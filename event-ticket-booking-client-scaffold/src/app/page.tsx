@@ -20,7 +20,7 @@ export default function HomePage() {
       </header>
       <section className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-14 px-5 pb-20 pt-12 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:px-10 lg:py-20">
         <div className="max-w-3xl">
-          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/5 px-4 py-2 text-xs font-semibold tracking-wide text-brand"><span className="size-2 rounded-full bg-accent" />DISCOVER WHAT'S HAPPENING</div>
+          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/5 px-4 py-2 text-xs font-semibold tracking-wide text-brand"><span className="size-2 rounded-full bg-accent" />DISCOVER WHAT&apos;S HAPPENING</div>
           <h1 className="max-w-3xl text-5xl font-semibold leading-[1.08] tracking-[-0.055em] text-foreground sm:text-6xl lg:text-7xl">Make room for <span className="block text-brand">memorable moments.</span></h1>
           <p className="mt-7 max-w-xl text-base leading-8 text-muted sm:text-lg">Explore concerts, conferences, sports, festivals and more. Find the right event, compare ticket options and get ready for an experience worth remembering.</p>
           <div className="mt-9 flex flex-wrap items-center gap-3"><Link href={APP_ROUTES.events} className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-brand-foreground shadow-lg shadow-brand/20 hover:opacity-90">Explore events <ArrowRight size={16} /></Link><Link href={APP_ROUTES.register} className="rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-foreground hover:bg-surface-muted">Create an account</Link></div>
