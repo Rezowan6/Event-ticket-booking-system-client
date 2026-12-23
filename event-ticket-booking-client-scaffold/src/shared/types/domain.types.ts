@@ -21,12 +21,7 @@ export type BookingStatus =
   | 'REFUNDED'
   | 'PAYMENT_REVIEW';
 export type PaymentStatus =
-  | 'PENDING'
-  | 'SUCCEEDED'
-  | 'FAILED'
-  | 'EXPIRED'
-  | 'REFUND_PENDING'
-  | 'REFUNDED';
+  'PENDING' | 'SUCCEEDED' | 'FAILED' | 'EXPIRED' | 'REFUND_PENDING' | 'REFUNDED';
 export type TicketStatus = 'ACTIVE' | 'USED' | 'CANCELLED';
 
 export interface PublicUser {
