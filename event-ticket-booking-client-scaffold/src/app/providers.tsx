@@ -6,6 +6,7 @@ import { ThemeProvider } from 'next-themes';
 import { Toaster } from 'sonner';
 import { useState, type ReactNode } from 'react';
 import { getQueryClient } from '@/services/query/queryClient';
+import { AuthProvider } from '@/modules/auth/providers/AuthProvider';
 
 interface ProvidersProps {
   children: ReactNode;
@@ -17,7 +18,7 @@ export function Providers({ children }: ProvidersProps) {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       <QueryClientProvider client={queryClient}>
-        {children}
+        <AuthProvider>{children}</AuthProvider>
 
         <Toaster position="top-right" richColors closeButton duration={4000} theme="system" />
 
