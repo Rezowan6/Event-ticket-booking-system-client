@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
 import { useAuthActions } from '@/modules/auth/hooks/useAuthActions';
+import { GoogleLoginButton } from '@/modules/auth/components/GoogleLoginButton';
 import { loginSchema, type LoginFormValues } from '@/modules/auth/schemas/auth.schema';
 import { applyApiFieldErrors } from '@/modules/auth/utils/apply-api-field-errors';
 import { getSafeReturnTo } from '@/modules/auth/utils/safe-return-to';
@@ -99,6 +100,14 @@ export function LoginForm() {
       <Button type="submit" fullWidth disabled={pending}>
         {pending ? 'Signing in...' : 'Sign in'}
       </Button>
+
+      <div className="relative flex items-center py-1" aria-hidden="true">
+        <div className="border-border flex-1 border-t" />
+        <span className="text-muted px-3 text-xs font-medium">OR</span>
+        <div className="border-border flex-1 border-t" />
+      </div>
+
+      <GoogleLoginButton />
 
       <p className="text-muted text-center text-sm">
         Don&apos;t have an account?{' '}

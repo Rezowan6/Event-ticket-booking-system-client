@@ -2,6 +2,7 @@ import { apiRequest } from '@/services/api/api-client';
 import { API_ENDPOINTS } from '@/shared/constants/api-endpoints';
 import type {
   AuthSessionData,
+  GoogleLoginRequest,
   LoginRequest,
   LogoutResponse,
   PublicUser,
@@ -21,6 +22,14 @@ export const authApi = {
     return apiRequest<AuthSessionData>({
       method: 'POST',
       url: API_ENDPOINTS.auth.login,
+      data: payload,
+    });
+  },
+
+  googleLogin(payload: GoogleLoginRequest) {
+    return apiRequest<AuthSessionData>({
+      method: 'POST',
+      url: API_ENDPOINTS.auth.google,
       data: payload,
     });
   },
