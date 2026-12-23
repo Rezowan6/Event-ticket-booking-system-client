@@ -70,9 +70,12 @@ export function BookingCheckoutPanel({
 
   useEffect(() => {
     const updateCurrentTime = () => setCurrentTime(Date.now());
-    updateCurrentTime();
+    const initialUpdateId = window.setTimeout(updateCurrentTime, 0);
     const intervalId = window.setInterval(updateCurrentTime, 30_000);
-    return () => window.clearInterval(intervalId);
+    return () => {
+      window.clearTimeout(initialUpdateId);
+      window.clearInterval(intervalId);
+    };
   }, []);
 
   const selection = useMemo(
