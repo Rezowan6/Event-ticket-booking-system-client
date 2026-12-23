@@ -7,6 +7,8 @@ export interface AdminListParams extends PaginationParams {
   role?: UserRole;
   category?: EventCategory;
   currency?: string;
+  minAmount?: number;
+  maxAmount?: number;
   from?: string;
   to?: string;
   sortBy?: string;
