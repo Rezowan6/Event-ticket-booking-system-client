@@ -7,16 +7,10 @@ import { ErrorState } from '@/shared/components/feedback/ErrorState';
 import { PageLoader } from '@/shared/components/feedback/PageLoader';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
+import { formatMinorCurrency } from '@/shared/utils/money';
 
 function formatDate(value: string, timezone: string): string {
   return new Intl.DateTimeFormat('en', { dateStyle: 'full', timeStyle: 'short', timeZone: timezone }).format(new Date(value));
-}
-function formatPrice(amount: number, currency: string): string {
-  try {
-    return new Intl.NumberFormat('en', { style: 'currency', currency: currency.toUpperCase() }).format(amount / 100);
-  } catch {
-    return (amount / 100).toFixed(2) + ' ' + currency.toUpperCase();
-  }
 }
 
 export function EventDetailsPage({ eventId }: { eventId: string }) {
@@ -53,7 +47,7 @@ export function EventDetailsPage({ eventId }: { eventId: string }) {
             {ticketQuery.isPending ? <p className="mt-4 text-sm text-muted">Loading ticket options...</p> : null}
             {ticketQuery.isError ? <ErrorState title="Ticket options unavailable" message={ticketQuery.error.message} onRetry={() => void ticketQuery.refetch()} /> : null}
             {ticketQuery.isSuccess && tickets.length === 0 ? <p className="mt-4 text-sm leading-6 text-muted">No ticket types are currently on sale for this event.</p> : null}
-            {ticketQuery.isSuccess && tickets.length > 0 ? <div className="mt-4 space-y-3">{tickets.map((ticket) => <div key={ticket.id} className="rounded-xl border border-border bg-surface p-4"><div className="flex items-start justify-between gap-3"><div><h3 className="font-semibold text-foreground">{ticket.name}</h3>{ticket.description ? <p className="mt-1 text-xs leading-5 text-muted">{ticket.description}</p> : null}</div><span className="whitespace-nowrap text-sm font-bold text-foreground">{formatPrice(ticket.priceAmount, ticket.currency)}</span></div><p className="mt-3 text-xs text-muted">{ticket.availableQuantity > 0 ? ticket.availableQuantity + ' available' : 'Currently sold out'}</p></div>)}</div> : null}
+            {ticketQuery.isSuccess && tickets.length > 0 ? <div className="mt-4 space-y-3">{tickets.map((ticket) => <div key={ticket.id} className="rounded-xl border border-border bg-surface p-4"><div className="flex items-start justify-between gap-3"><div><h3 className="font-semibold text-foreground">{ticket.name}</h3>{ticket.description ? <p className="mt-1 text-xs leading-5 text-muted">{ticket.description}</p> : null}</div><span className="whitespace-nowrap text-sm font-bold text-foreground">{formatMinorCurrency(ticket.priceAmount, ticket.currency)}</span></div><p className="mt-3 text-xs text-muted">{ticket.availableQuantity > 0 ? ticket.availableQuantity + ' available' : 'Currently sold out'}</p></div>)}</div> : null}
             <p className="mt-4 text-xs leading-5 text-muted">Ticket reservations and final availability are verified by the server during checkout.</p>
             <Button className="mt-5 w-full" disabled>Booking will be available in the next phase</Button>
           </aside>
