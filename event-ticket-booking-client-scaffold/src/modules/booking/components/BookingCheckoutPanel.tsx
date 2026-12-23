@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Clock3, LockKeyhole, Ticket } from 'lucide-react';
 import { useAuthStore } from '@/modules/auth/store/auth.store';
 import { useBookingCheckout } from '../hooks/use-booking-checkout';
@@ -30,17 +30,17 @@ interface BookingCheckoutPanelProps {
   onRetryAvailability: () => void;
 }
 
-function getSalesWindowLabel(ticket: TicketType, timezone: string): string {
+function getSalesWindowLabel(ticket: TicketType, timezone: string, now: number): string {
   const formatter = new Intl.DateTimeFormat('en', {
     dateStyle: 'medium',
     timeStyle: 'short',
     timeZone: timezone,
   });
 
-  if (ticket.salesStartAt && new Date(ticket.salesStartAt).getTime() > Date.now()) {
+  if (ticket.salesStartAt && new Date(ticket.salesStartAt).getTime() > now) {
     return `Sales open ${formatter.format(new Date(ticket.salesStartAt))}`;
   }
-  if (ticket.salesEndAt && new Date(ticket.salesEndAt).getTime() <= Date.now()) {
+  if (ticket.salesEndAt && new Date(ticket.salesEndAt).getTime() <= now) {
     return 'Sales have ended';
   }
   if (ticket.availableQuantity <= 0) return 'Sold out';
@@ -65,7 +65,15 @@ export function BookingCheckoutPanel({
   const mutation = useBookingCheckout();
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [currentTime, setCurrentTime] = useState(0);
   const idempotencyAttempt = useRef<{ signature: string; key: string } | null>(null);
+
+  useEffect(() => {
+    const updateCurrentTime = () => setCurrentTime(Date.now());
+    updateCurrentTime();
+    const intervalId = window.setInterval(updateCurrentTime, 30_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   const selection = useMemo(
     () => buildCheckoutSelection(tickets, quantities),
@@ -76,7 +84,7 @@ export function BookingCheckoutPanel({
     [selection.items],
   );
 
-  const eventHasStarted = new Date(eventStartsAt).getTime() <= Date.now();
+  const eventHasStarted = currentTime > 0 && new Date(eventStartsAt).getTime() <= currentTime;
   const isAttendee = user !== null && user.role === 'ATTENDEE' && user.status === 'ACTIVE';
   const isBusy = mutation.isPending;
   const selectedTicketRows = selection.items.map((item) => ({
@@ -183,7 +191,7 @@ export function BookingCheckoutPanel({
                   <div className="min-w-0">
                     <h3 className="font-semibold text-foreground">{ticket.name}</h3>
                     {ticket.description ? <p className="mt-1 text-xs leading-5 text-muted">{ticket.description}</p> : null}
-                    <p className="mt-2 text-xs text-muted">{getSalesWindowLabel(ticket, eventTimezone)}</p>
+                    <p className="mt-2 text-xs text-muted">{getSalesWindowLabel(ticket, eventTimezone, currentTime)}</p>
                   </div>
                   <p className="shrink-0 text-sm font-bold text-foreground">{formatMinorCurrency(ticket.priceAmount, ticket.currency)}</p>
                 </div>
