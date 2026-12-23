@@ -58,7 +58,7 @@ export function OrganizerTicketCheckInPage({ eventId }: { eventId: string }) {
             <div><dt className="text-xs text-muted">Attendee</dt><dd className="mt-1 font-semibold text-foreground">{result.owner.name}</dd></div>
             <div><dt className="text-xs text-muted">Ticket type</dt><dd className="mt-1 font-semibold text-foreground">{result.bookingItem.ticketNameSnapshot}</dd></div>
             <div><dt className="text-xs text-muted">Booking reference</dt><dd className="mt-1 font-semibold text-foreground">{result.bookingItem.booking.bookingCode}</dd></div>
-            <div><dt className="text-xs text-muted">Checked in at</dt><dd className="mt-1 font-semibold text-foreground">{new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(result.checkedInAt))}</dd></div>
+            <div><dt className="text-xs text-muted">Checked in at</dt><dd className="mt-1 font-semibold text-foreground">{result.checkedInAt ? new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(result.checkedInAt)) : 'Just now'}</dd></div>
           </dl>
         </div>
       ) : null}
