@@ -18,9 +18,10 @@ export function useBookingCheckout() {
     mutationFn: ({ payload, idempotencyKey }: CheckoutMutationInput) =>
       createBookingCheckout(payload, idempotencyKey),
     retry: false,
-    onSuccess: async (_result, variables) => {
+    onSuccess: async (result, variables) => {
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.bookings.mine() }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.bookings.detail(result.bookingId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.bookings.mineLists() }),
         queryClient.invalidateQueries({ queryKey: queryKeys.ticketTypes.byEvent(variables.eventId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.events.detail(variables.eventId) }),
         queryClient.invalidateQueries({ queryKey: queryKeys.events.lists() }),

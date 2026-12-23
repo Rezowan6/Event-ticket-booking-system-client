@@ -41,7 +41,8 @@ export const queryKeys = {
 
   bookings: {
     all: ['bookings'] as const,
-    mine: (params?: unknown) => [...queryKeys.bookings.all, 'mine', params] as const,
+    mineLists: () => [...queryKeys.bookings.all, 'mine'] as const,
+    mine: (params?: unknown) => [...queryKeys.bookings.mineLists(), params] as const,
     detail: (bookingId: string) => [...queryKeys.bookings.all, 'detail', bookingId] as const,
   },
 

@@ -95,7 +95,7 @@ export function BookingCheckoutPanel({
   }, [tickets]);
 
   const eventHasStarted = new Date(eventStartsAt).getTime() <= Date.now();
-  const isAttendee = user?.role === 'ATTENDEE' && user.status === 'ACTIVE';
+  const isAttendee = user !== null && user.role === 'ATTENDEE' && user.status === 'ACTIVE';
   const isBusy = mutation.isPending;
   const selectedTicketRows = selection.items.map((item) => ({
     item,
@@ -143,9 +143,12 @@ export function BookingCheckoutPanel({
         };
       }
 
+      const attempt = idempotencyAttempt.current;
+      if (!attempt) throw new Error('Unable to create a secure checkout attempt. Please try again.');
+
       const result = await mutation.mutateAsync({
         payload: validatedPayload,
-        idempotencyKey: idempotencyAttempt.current.key,
+        idempotencyKey: attempt.key,
         eventId,
       });
       window.location.assign(getSafeStripeCheckoutUrl(result.checkoutUrl));
