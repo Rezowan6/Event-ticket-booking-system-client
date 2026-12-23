@@ -13,6 +13,7 @@ import { PageLoader } from '@/shared/components/feedback/PageLoader';
 import { Badge } from '@/shared/components/ui/Badge';
 import { Button } from '@/shared/components/ui/Button';
 import { Modal } from '@/shared/components/ui/Modal';
+import { TicketTypeManagement } from './TicketTypeManagement';
 
 function statusVariant(status: EventStatus): 'warning' | 'success' | 'danger' | 'default' {
   if (status === 'DRAFT') return 'warning';
@@ -78,7 +79,10 @@ export function OrganizerEventDetailPage({ eventId }: { eventId: string }) {
           </aside>
         </div>
       </div>
-      <Modal open={confirmation !== null} onClose={() => { if (!busy) { setConfirmation(null); setActionError(null); } }} title={confirmation === 'publish' ? 'Publish this event?' : confirmation === 'cancel' ? 'Cancel this event?' : 'Delete this draft?'} description={confirmation === 'publish' ? 'The event will become visible in public event discovery.' : confirmation === 'cancel' ? 'Attendees will no longer be able to book this event. The server checks whether cancellation is allowed.' : 'This permanently requests deletion. The server will reject deletion if historical dependencies exist.'} footer={<><Button variant="outline" disabled={busy} onClick={() => setConfirmation(null)}>Keep event</Button><Button variant={confirmation === 'cancel' || confirmation === 'delete' ? 'danger' : 'primary'} disabled={busy} onClick={() => void confirmAction()}>{busy ? 'Processing...' : 'Confirm'}</Button></>}>
+
+      <TicketTypeManagement event={event} />
+
+      <Modal open={confirmation !== null} onClose={() => { if (!busy) { setConfirmation(null); setActionError(null); } }} title={confirmation === 'publish' ? 'Publish this event?' : confirmation === 'cancel' ? 'Cancel this event?' : 'Delete this draft?'} description={confirmation === 'publish' ? 'The event will become visible in public event discovery.' : confirmation === 'cancel' ? 'Attendees will no longer be able to book this event. The server checks whether cancellation is allowed.' : 'This permanently requests deletion. The server will reject deletion if historical dependencies exist.'} footer={<><Button variant="outline" disabled={busy} onClick={() => setConfirmation(null)}>Keep event</Button><Button variant={confirmation === 'cancel' || confirmation === 'delete' ? 'danger' : 'primary'} disabled={busy} onClick={() => void confirmAction()}>{busy ? 'Processing...' : 'Confirm'}</Button></footer>}>
         {actionError ? <p role="alert" className="text-sm text-red-500">{actionError}</p> : <p className="text-sm text-muted">This action will be processed by the server. A conflict response will leave the current event unchanged.</p>}
       </Modal>
     </section>
