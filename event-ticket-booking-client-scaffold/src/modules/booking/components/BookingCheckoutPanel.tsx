@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ArrowRight, Clock3, LockKeyhole, Ticket } from 'lucide-react';
 import { useAuthStore } from '@/modules/auth/store/auth.store';
 import { useBookingCheckout } from '../hooks/use-booking-checkout';
@@ -76,28 +76,6 @@ export function BookingCheckoutPanel({
     [selection.items],
   );
 
-  useEffect(() => {
-    idempotencyAttempt.current = null;
-    setCheckoutError(null);
-  }, [selectionSignature]);
-
-  useEffect(() => {
-    const availableIds = new Set(tickets.map((ticket) => ticket.id));
-    setQuantities((current) => {
-      const next: Record<string, number> = {};
-      for (const ticket of tickets) {
-        const quantity = current[ticket.id] ?? 0;
-        next[ticket.id] = Math.min(Math.max(0, quantity), ticket.availableQuantity);
-      }
-      if (Object.keys(current).length === Object.keys(next).length &&
-          Object.entries(next).every(([id, value]) => current[id] === value) &&
-          Object.keys(current).every((id) => availableIds.has(id))) {
-        return current;
-      }
-      return next;
-    });
-  }, [tickets]);
-
   const eventHasStarted = new Date(eventStartsAt).getTime() <= Date.now();
   const isAttendee = user !== null && user.role === 'ATTENDEE' && user.status === 'ACTIVE';
   const isBusy = mutation.isPending;
@@ -115,10 +93,12 @@ export function BookingCheckoutPanel({
 
   function updateQuantity(ticket: TicketType, nextQuantity: number) {
     setCheckoutError(null);
+    idempotencyAttempt.current = null;
     setQuantities((current) => {
-      const otherQuantity = Object.entries(current)
-        .filter(([ticketId]) => ticketId !== ticket.id)
-        .reduce((total, [, quantity]) => total + quantity, 0);
+      const otherQuantity = buildCheckoutSelection(tickets, {
+        ...current,
+        [ticket.id]: 0,
+      }).totalQuantity;
       const maxAllowed = Math.max(
         0,
         Math.min(ticket.availableQuantity, MAX_TICKETS_PER_BOOKING - otherQuantity),
