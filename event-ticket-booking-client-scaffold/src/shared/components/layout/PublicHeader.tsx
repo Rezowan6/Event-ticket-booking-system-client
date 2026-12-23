@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { APP_ROUTES } from '@/shared/constants/routes';
-import { Button } from '@/shared/components/ui/Button';
 
 export function PublicHeader() {
   return (
@@ -18,14 +17,18 @@ export function PublicHeader() {
             Explore Events
           </Link>
 
-          <Link href={APP_ROUTES.login}>
-            <Button variant="outline" size="sm">
-              Log in
-            </Button>
+          <Link
+            href={APP_ROUTES.login}
+            className="border-border text-foreground hover:bg-surface-muted rounded-xl border px-3 py-2 text-sm font-semibold"
+          >
+            Log in
           </Link>
 
-          <Link href={APP_ROUTES.register}>
-            <Button size="sm">Get Started</Button>
+          <Link
+            href={APP_ROUTES.register}
+            className="bg-brand text-brand-foreground rounded-xl px-3 py-2 text-sm font-semibold hover:opacity-90"
+          >
+            Get Started
           </Link>
         </nav>
       </div>
