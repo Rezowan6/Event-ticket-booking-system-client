@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getAdminBookings, getAdminEvents, getAdminUsers, updateAdminUserStatus } from '@/modules/admin/api/admin.api';
+import { getAdminBookings, getAdminEvents, getAdminPayments, getAdminUsers, updateAdminUserStatus } from '@/modules/admin/api/admin.api';
 import { apiRequest } from '@/services/api/api-client';
 import { API_ENDPOINTS } from '@/shared/constants/api-endpoints';
 
@@ -41,6 +41,12 @@ describe('admin API', () => {
       url: API_ENDPOINTS.bookings.adminList,
       params,
     });
+  });
+
+  it('passes integer minor-unit amount bounds to the payment list endpoint', async () => {
+    const params = { page: 1, pageSize: 10, currency: 'usd', minAmount: 1000, maxAmount: 5000 };
+    await getAdminPayments(params);
+    expect(mockedApiRequest).toHaveBeenCalledWith({ method: 'GET', url: API_ENDPOINTS.payments.adminList, params });
   });
 
   it('sends account status changes through the existing admin mutation route', async () => {
