@@ -1,10 +1,12 @@
 'use client';
+
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CalendarDays, LayoutDashboard, Ticket, CreditCard, Users, PlusCircle } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { UserRole } from '@/shared/types/domain.types';
 import { APP_ROUTES } from '@/shared/constants/routes';
+
 interface Item { label: string; href: string; icon: LucideIcon }
 const menus: Record<UserRole, Item[]> = {
   ATTENDEE: [
@@ -24,15 +26,21 @@ const menus: Record<UserRole, Item[]> = {
     { label: 'Payments', href: APP_ROUTES.admin.payments, icon: CreditCard },
   ],
 };
+
 export function RoleNavigation({ role, onNavigate, compact = false }: { role: UserRole; onNavigate?: () => void; compact?: boolean }) {
   const pathname = usePathname();
-  return <nav aria-label="Main navigation" className={compact ? 'grid grid-cols-4 gap-1' : 'space-y-1'}>
-    {menus[role].map(({ label, href, icon: Icon }) => {
-      const active = pathname === href || pathname.startsWith(href + '/');
-      const classes = compact
-        ? 'flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium ' + (active ? 'bg-brand/10 text-brand' : 'text-muted hover:bg-surface-muted')
-        : 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ' + (active ? 'bg-brand/10 font-semibold text-brand' : 'text-muted hover:bg-surface-muted hover:text-foreground');
-      return <Link key={href} href={href} onClick={onNavigate} aria-current={active ? 'page' : undefined} className={classes}><Icon size={compact ? 20 : 18} aria-hidden="true" /><span className={compact ? 'max-w-full truncate' : ''}>{label}</span></Link>;
-    })}
-  </nav>;
+  const items = menus[role];
+  return (
+    <nav aria-label="Main navigation" className={compact ? 'grid grid-cols-4 gap-1' : 'space-y-1'}>
+      {items.map(({ label, href, icon: Icon }) => {
+        const nested = pathname.startsWith(href + '/');
+        const childActive = items.some((item) => item.href.length > href.length && item.href.startsWith(href + '/') && (pathname === item.href || pathname.startsWith(item.href + '/')));
+        const active = pathname === href || (nested && !childActive);
+        const classes = compact
+          ? 'flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium ' + (active ? 'bg-brand/10 text-brand' : 'text-muted hover:bg-surface-muted')
+          : 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ' + (active ? 'bg-brand/10 font-semibold text-brand' : 'text-muted hover:bg-surface-muted hover:text-foreground');
+        return <Link key={href} href={href} onClick={onNavigate} aria-current={active ? 'page' : undefined} className={classes}><Icon size={compact ? 20 : 18} aria-hidden="true" /><span className={compact ? 'max-w-full truncate' : ''}>{label}</span></Link>;
+      })}
+    </nav>
+  );
 }

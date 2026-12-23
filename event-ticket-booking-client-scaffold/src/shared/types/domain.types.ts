@@ -1,9 +1,6 @@
 export type UserRole = 'ATTENDEE' | 'ORGANIZER' | 'ADMIN';
-
 export type UserStatus = 'ACTIVE' | 'BLOCKED';
-
 export type EventStatus = 'DRAFT' | 'PUBLISHED' | 'CANCELLED' | 'COMPLETED';
-
 export type EventCategory =
   | 'concert'
   | 'conference'
@@ -14,7 +11,6 @@ export type EventCategory =
   | 'exhibition'
   | 'meetup'
   | 'other';
-
 export type BookingStatus =
   | 'PENDING_PAYMENT'
   | 'CONFIRMED'
@@ -24,10 +20,13 @@ export type BookingStatus =
   | 'REFUND_PENDING'
   | 'REFUNDED'
   | 'PAYMENT_REVIEW';
-
 export type PaymentStatus =
-  'PENDING' | 'SUCCEEDED' | 'FAILED' | 'EXPIRED' | 'REFUND_PENDING' | 'REFUNDED';
-
+  | 'PENDING'
+  | 'SUCCEEDED'
+  | 'FAILED'
+  | 'EXPIRED'
+  | 'REFUND_PENDING'
+  | 'REFUNDED';
 export type TicketStatus = 'ACTIVE' | 'USED' | 'CANCELLED';
 
 export interface PublicUser {
@@ -39,29 +38,11 @@ export interface PublicUser {
   createdAt?: string;
   updatedAt?: string;
 }
-
-export interface AuthSessionData {
-  accessToken: string;
-}
-
-export interface RegisterRequest {
-  name: string;
-  email: string;
-  password: string;
-}
-
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
-
-export interface GoogleLoginRequest {
-  idToken: string;
-}
-
-export interface LogoutResponse {
-  loggedOut: true;
-}
+export interface AuthSessionData { accessToken: string }
+export interface RegisterRequest { name: string; email: string; password: string }
+export interface LoginRequest { email: string; password: string }
+export interface GoogleLoginRequest { idToken: string }
+export interface LogoutResponse { loggedOut: true }
 
 export interface EventSummary {
   id: string;
@@ -78,7 +59,9 @@ export interface EventSummary {
   createdAt?: string;
   updatedAt?: string;
 }
-
+export interface EventDetail extends EventSummary {
+  organizer?: { id: string; name: string };
+}
 export interface EventListParams {
   search?: string;
   city?: string;
@@ -91,7 +74,6 @@ export interface EventListParams {
   page?: number;
   pageSize?: number;
 }
-
 export interface CreateEventRequest {
   title: string;
   category: EventCategory;
@@ -103,7 +85,6 @@ export interface CreateEventRequest {
   timezone: string;
   imageUrl?: string;
 }
-
 export type UpdateEventRequest = Partial<CreateEventRequest>;
 
 export interface TicketType {
@@ -123,7 +104,6 @@ export interface TicketType {
   createdAt: string;
   updatedAt: string;
 }
-
 export interface CreateTicketTypeRequest {
   name: string;
   description?: string;
@@ -133,7 +113,6 @@ export interface CreateTicketTypeRequest {
   salesStartAt?: string;
   salesEndAt?: string;
 }
-
 export interface UpdateTicketTypeRequest {
   name?: string;
   description?: string | null;
@@ -144,16 +123,8 @@ export interface UpdateTicketTypeRequest {
   salesEndAt?: string | null;
   isActive?: boolean;
 }
-
-export interface CreateBookingItemRequest {
-  ticketTypeId: string;
-  quantity: number;
-}
-
-export interface CreateBookingRequest {
-  items: CreateBookingItemRequest[];
-}
-
+export interface CreateBookingItemRequest { ticketTypeId: string; quantity: number }
+export interface CreateBookingRequest { items: CreateBookingItemRequest[] }
 export interface BookingPayment {
   id: string;
   provider: string;
@@ -163,7 +134,6 @@ export interface BookingPayment {
   createdAt: string;
   updatedAt: string;
 }
-
 export interface BookingItem {
   id: string;
   ticketTypeId: string;
@@ -183,7 +153,6 @@ export interface BookingItem {
     };
   };
 }
-
 export interface CreateBookingResponse {
   bookingId: string;
   bookingCode: string;
@@ -195,7 +164,6 @@ export interface CreateBookingResponse {
   items: BookingItem[];
   payments: BookingPayment[];
 }
-
 export interface BookingSummary {
   id: string;
   bookingCode: string;
