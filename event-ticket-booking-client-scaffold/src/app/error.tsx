@@ -15,18 +15,20 @@ export default function ErrorPage({ error, reset }: ErrorPageProps) {
   }, [error]);
 
   return (
-    <main className="grid min-h-screen place-items-center bg-background px-6 py-16">
+    <main className="bg-background grid min-h-screen place-items-center px-6 py-16">
       <div className="max-w-md text-center">
-        <p className="text-sm font-bold uppercase tracking-[0.2em] text-accent">Something went wrong</p>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-foreground">
+        <p className="text-accent text-sm font-bold tracking-[0.2em] uppercase">
+          Something went wrong
+        </p>
+        <h1 className="text-foreground mt-4 text-3xl font-semibold tracking-tight">
           We could not load this page.
         </h1>
-        <p className="mt-4 text-sm leading-7 text-muted">
+        <p className="text-muted mt-4 text-sm leading-7">
           Please try again. Your action has not been reported as successful.
         </p>
-        {error.digest ? <p className="mt-3 text-xs text-muted">Reference: {error.digest}</p> : null}
+        {error.digest ? <p className="text-muted mt-3 text-xs">Reference: {error.digest}</p> : null}
         <button
-          className="mt-8 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-brand-foreground transition hover:opacity-90"
+          className="bg-brand text-brand-foreground mt-8 rounded-xl px-5 py-3 text-sm font-semibold transition hover:opacity-90"
           onClick={reset}
           type="button"
         >

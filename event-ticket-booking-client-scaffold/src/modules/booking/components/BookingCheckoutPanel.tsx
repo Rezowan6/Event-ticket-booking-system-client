@@ -5,7 +5,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Clock3, LockKeyhole, Ticket } from 'lucide-react';
 import { useAuthStore } from '@/modules/auth/store/auth.store';
 import { useBookingCheckout } from '../hooks/use-booking-checkout';
-import { buildCheckoutSelection, createCheckoutIdempotencyKey, getSafeStripeCheckoutUrl } from '../utils/checkout.utils';
+import {
+  buildCheckoutSelection,
+  createCheckoutIdempotencyKey,
+  getSafeStripeCheckoutUrl,
+} from '../utils/checkout.utils';
 import { createBookingSchema, MAX_TICKETS_PER_BOOKING } from '../schemas/checkout.schema';
 import {
   getBookingCheckoutErrorMessage,
@@ -82,10 +86,7 @@ export function BookingCheckoutPanel({
     () => buildCheckoutSelection(tickets, quantities),
     [tickets, quantities],
   );
-  const selectionSignature = useMemo(
-    () => JSON.stringify(selection.items),
-    [selection.items],
-  );
+  const selectionSignature = useMemo(() => JSON.stringify(selection.items), [selection.items]);
 
   const eventHasStarted = currentTime > 0 && new Date(eventStartsAt).getTime() <= currentTime;
   const isAttendee = user !== null && user.role === 'ATTENDEE' && user.status === 'ACTIVE';
@@ -139,7 +140,8 @@ export function BookingCheckoutPanel({
       }
 
       const attempt = idempotencyAttempt.current;
-      if (!attempt) throw new Error('Unable to create a secure checkout attempt. Please try again.');
+      if (!attempt)
+        throw new Error('Unable to create a secure checkout attempt. Please try again.');
 
       const result = await mutation.mutateAsync({
         payload: validatedPayload,
@@ -161,21 +163,31 @@ export function BookingCheckoutPanel({
   const loginHref = `${APP_ROUTES.login}?returnTo=${encodeURIComponent(`${APP_ROUTES.events}/${eventId}`)}`;
 
   return (
-    <aside className="h-fit space-y-5 rounded-2xl border border-border bg-background p-5">
+    <aside className="border-border bg-background h-fit space-y-5 rounded-2xl border p-5">
       <div className="flex items-center gap-2">
         <Ticket className="text-brand" size={19} />
-        <h2 className="font-semibold text-foreground">Choose your tickets</h2>
+        <h2 className="text-foreground font-semibold">Choose your tickets</h2>
       </div>
 
       {isLoading ? <PageLoader label="Loading ticket availability..." /> : null}
       {loadError ? (
         <div role="alert" className="space-y-3">
-          <p className="text-sm text-red-500">{loadError instanceof Error ? loadError.message : 'Ticket availability could not be loaded.'}</p>
-          <Button variant="outline" fullWidth onClick={onRetryAvailability}>Retry availability</Button>
+          <p className="text-sm text-red-500">
+            {loadError instanceof Error
+              ? loadError.message
+              : 'Ticket availability could not be loaded.'}
+          </p>
+          <Button variant="outline" fullWidth onClick={onRetryAvailability}>
+            Retry availability
+          </Button>
         </div>
       ) : null}
       {!isLoading && !loadError && tickets.length === 0 ? (
-        <EmptyState title="No tickets on sale" description="The organizer has not made any ticket types available for this event yet." icon={<Ticket size={26} />} />
+        <EmptyState
+          title="No tickets on sale"
+          description="The organizer has not made any ticket types available for this event yet."
+          icon={<Ticket size={26} />}
+        />
       ) : null}
 
       {!isLoading && !loadError && tickets.length > 0 ? (
@@ -186,20 +198,29 @@ export function BookingCheckoutPanel({
               ...quantities,
               [ticket.id]: 0,
             }).totalQuantity;
-            const maxAllowed = Math.max(0, Math.min(ticket.availableQuantity, MAX_TICKETS_PER_BOOKING - otherQuantity));
+            const maxAllowed = Math.max(
+              0,
+              Math.min(ticket.availableQuantity, MAX_TICKETS_PER_BOOKING - otherQuantity),
+            );
             const soldOut = ticket.availableQuantity <= 0;
             return (
-              <div key={ticket.id} className="rounded-xl border border-border bg-surface p-4">
+              <div key={ticket.id} className="border-border bg-surface rounded-xl border p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-foreground">{ticket.name}</h3>
-                    {ticket.description ? <p className="mt-1 text-xs leading-5 text-muted">{ticket.description}</p> : null}
-                    <p className="mt-2 text-xs text-muted">{getSalesWindowLabel(ticket, eventTimezone, currentTime)}</p>
+                    <h3 className="text-foreground font-semibold">{ticket.name}</h3>
+                    {ticket.description ? (
+                      <p className="text-muted mt-1 text-xs leading-5">{ticket.description}</p>
+                    ) : null}
+                    <p className="text-muted mt-2 text-xs">
+                      {getSalesWindowLabel(ticket, eventTimezone, currentTime)}
+                    </p>
                   </div>
-                  <p className="shrink-0 text-sm font-bold text-foreground">{formatMinorCurrency(ticket.priceAmount, ticket.currency)}</p>
+                  <p className="text-foreground shrink-0 text-sm font-bold">
+                    {formatMinorCurrency(ticket.priceAmount, ticket.currency)}
+                  </p>
                 </div>
                 <div className="mt-3 flex items-center justify-between gap-3">
-                  <span className="text-xs font-medium text-muted">Quantity</span>
+                  <span className="text-muted text-xs font-medium">Quantity</span>
                   <QuantityStepper
                     value={quantity}
                     min={0}
@@ -216,57 +237,104 @@ export function BookingCheckoutPanel({
       ) : null}
 
       {selectedTicketRows.length > 0 ? (
-        <div className="space-y-3 border-t border-border pt-4">
-          <h3 className="text-sm font-semibold text-foreground">Booking summary</h3>
+        <div className="border-border space-y-3 border-t pt-4">
+          <h3 className="text-foreground text-sm font-semibold">Booking summary</h3>
           {selectedTicketRows.map(({ item, ticket }) => (
             <div key={item.ticketTypeId} className="flex justify-between gap-3 text-sm">
-              <span className="min-w-0 text-muted">{ticket.name} × {item.quantity}</span>
-              <span className="shrink-0 font-medium text-foreground">{formatMinorCurrency(ticket.priceAmount * item.quantity, ticket.currency)}</span>
+              <span className="text-muted min-w-0">
+                {ticket.name} × {item.quantity}
+              </span>
+              <span className="text-foreground shrink-0 font-medium">
+                {formatMinorCurrency(ticket.priceAmount * item.quantity, ticket.currency)}
+              </span>
             </div>
           ))}
           {selection.hasCurrencyMismatch ? (
-            <p role="alert" className="text-xs text-red-500">Selected ticket types use different currencies. Select tickets with one currency only.</p>
+            <p role="alert" className="text-xs text-red-500">
+              Selected ticket types use different currencies. Select tickets with one currency only.
+            </p>
           ) : null}
           {!selection.isAmountValid ? (
-            <p role="alert" className="text-xs text-red-500">The selected booking exceeds the supported amount or quantity limit.</p>
+            <p role="alert" className="text-xs text-red-500">
+              The selected booking exceeds the supported amount or quantity limit.
+            </p>
           ) : null}
-          <div className="flex items-center justify-between border-t border-border pt-3">
-            <span className="font-semibold text-foreground">Estimated total</span>
-            <span className="text-lg font-bold text-foreground">
-              {selection.hasCurrencyMismatch ? 'Multiple currencies' : selection.currency ? formatMinorCurrency(selection.totalAmount, selection.currency) : '—'}
+          <div className="border-border flex items-center justify-between border-t pt-3">
+            <span className="text-foreground font-semibold">Estimated total</span>
+            <span className="text-foreground text-lg font-bold">
+              {selection.hasCurrencyMismatch
+                ? 'Multiple currencies'
+                : selection.currency
+                  ? formatMinorCurrency(selection.totalAmount, selection.currency)
+                  : '—'}
             </span>
           </div>
-          <p className="text-xs leading-5 text-muted">Final price and inventory are recalculated and reserved by the server. This summary is an estimate only.</p>
+          <p className="text-muted text-xs leading-5">
+            Final price and inventory are recalculated and reserved by the server. This summary is
+            an estimate only.
+          </p>
         </div>
       ) : null}
 
-      {eventHasStarted ? <p className="text-sm text-muted">This event has already started. New bookings are closed.</p> : null}
+      {eventHasStarted ? (
+        <p className="text-muted text-sm">
+          This event has already started. New bookings are closed.
+        </p>
+      ) : null}
 
       {checkoutError ? (
-        <div role="alert" className="rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-sm text-red-600">
+        <div
+          role="alert"
+          className="rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-sm text-red-600"
+        >
           <p>{checkoutError}</p>
-          <p className="mt-1 text-xs">For ambiguous network or timeout failures, retry uses the same idempotency key to avoid creating a duplicate booking.</p>
-          <Button className="mt-3" size="sm" variant="outline" onClick={onRetryAvailability}>Refresh availability</Button>
+          <p className="mt-1 text-xs">
+            For ambiguous network or timeout failures, retry uses the same idempotency key to avoid
+            creating a duplicate booking.
+          </p>
+          <Button className="mt-3" size="sm" variant="outline" onClick={onRetryAvailability}>
+            Refresh availability
+          </Button>
         </div>
       ) : null}
 
       {!isAuthInitialized ? (
-        <Button fullWidth disabled>Checking account...</Button>
+        <Button fullWidth disabled>
+          Checking account...
+        </Button>
       ) : !user ? (
-        <Link href={loginHref} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-brand-foreground hover:opacity-90">
+        <Link
+          href={loginHref}
+          className="bg-brand text-brand-foreground inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold hover:opacity-90"
+        >
           Sign in to book <ArrowRight size={16} />
         </Link>
       ) : !isAttendee ? (
-        <p className="rounded-xl border border-border p-3 text-sm text-muted">An active attendee account is required to book tickets. Switch to an active attendee account to continue.</p>
+        <p className="border-border text-muted rounded-xl border p-3 text-sm">
+          An active attendee account is required to book tickets. Switch to an active attendee
+          account to continue.
+        </p>
       ) : (
-        <Button fullWidth disabled={!canCheckout || isLoading || Boolean(loadError)} onClick={() => void startCheckout()}>
-          {isBusy ? 'Creating secure checkout...' : checkoutError ? 'Retry checkout' : 'Continue to secure checkout'}
+        <Button
+          fullWidth
+          disabled={!canCheckout || isLoading || Boolean(loadError)}
+          onClick={() => void startCheckout()}
+        >
+          {isBusy
+            ? 'Creating secure checkout...'
+            : checkoutError
+              ? 'Retry checkout'
+              : 'Continue to secure checkout'}
           {!isBusy ? <ArrowRight size={16} /> : null}
         </Button>
       )}
 
-      <p className="flex items-center justify-center gap-2 text-xs text-muted"><LockKeyhole size={13} /> Secure payment hosted by Stripe</p>
-      <p className="flex items-center justify-center gap-2 text-xs text-muted"><Clock3 size={13} /> Ticket reservation is temporary until payment confirmation</p>
+      <p className="text-muted flex items-center justify-center gap-2 text-xs">
+        <LockKeyhole size={13} /> Secure payment hosted by Stripe
+      </p>
+      <p className="text-muted flex items-center justify-center gap-2 text-xs">
+        <Clock3 size={13} /> Ticket reservation is temporary until payment confirmation
+      </p>
     </aside>
   );
 }

@@ -5,7 +5,10 @@ import { serverApiRequest } from '@/services/api/server-api';
 import type { PaginatedResult } from '@/shared/types/api.types';
 import type { EventListParams, EventSummary } from '@/shared/types/domain.types';
 import { EventDiscoveryPage } from '@/modules/events/components/EventDiscoveryPage';
-import { parseEventSearchParams, toEventApiParams } from '@/modules/events/utils/event-search-params';
+import {
+  parseEventSearchParams,
+  toEventApiParams,
+} from '@/modules/events/utils/event-search-params';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -18,7 +21,11 @@ async function fetchEvents(params: EventListParams): Promise<PaginatedResult<Eve
   return { data: response.data, meta: response.meta };
 }
 
-export default async function EventsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+export default async function EventsPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
   const params = parseEventSearchParams(await searchParams);
   const queryClient = getQueryClient();
   await queryClient.prefetchQuery({

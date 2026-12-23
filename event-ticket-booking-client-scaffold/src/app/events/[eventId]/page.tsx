@@ -7,14 +7,21 @@ import { serverApiRequest, ServerApiError } from '@/services/api/server-api';
 import type { EventDetail, TicketType } from '@/shared/types/domain.types';
 import { EventDetailsPage } from '@/modules/events/components/EventDetailsPage';
 
-interface EventPageProps { params: Promise<{ eventId: string }> }
+interface EventPageProps {
+  params: Promise<{ eventId: string }>;
+}
 
 async function fetchEvent(eventId: string): Promise<EventDetail> {
-  const response = await serverApiRequest<EventDetail>('events/' + encodeURIComponent(eventId), { revalidate: 60 });
+  const response = await serverApiRequest<EventDetail>('events/' + encodeURIComponent(eventId), {
+    revalidate: 60,
+  });
   return response.data;
 }
 async function fetchTicketTypes(eventId: string): Promise<TicketType[]> {
-  const response = await serverApiRequest<TicketType[]>('events/' + encodeURIComponent(eventId) + '/ticket-types', { revalidate: 30 });
+  const response = await serverApiRequest<TicketType[]>(
+    'events/' + encodeURIComponent(eventId) + '/ticket-types',
+    { revalidate: 30 },
+  );
   return response.data;
 }
 

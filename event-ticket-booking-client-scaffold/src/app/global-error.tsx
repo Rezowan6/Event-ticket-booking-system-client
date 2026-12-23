@@ -19,7 +19,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
       <body className="min-h-screen bg-[#f6f7fb] text-[#171a2b] antialiased">
         <main className="grid min-h-screen place-items-center px-6 py-16">
           <div className="max-w-md text-center">
-            <p className="text-sm font-bold uppercase tracking-[0.2em] text-[#ed766c]">
+            <p className="text-sm font-bold tracking-[0.2em] text-[#ed766c] uppercase">
               Application error
             </p>
             <h1 className="mt-4 text-3xl font-semibold tracking-tight">
