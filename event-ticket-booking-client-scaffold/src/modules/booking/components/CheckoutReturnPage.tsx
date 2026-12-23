@@ -25,7 +25,9 @@ const copy: Record<BookingStatus, { label: string; tone: 'default' | 'success' |
 
 export function CheckoutReturnPage({ bookingId, returnType }: Props) {
   const user = useAuthStore((state) => state.user);
+  const isAuthInitialized = useAuthStore((state) => state.isInitialized);
   const query = useBookingDetail(bookingId);
+  if (!isAuthInitialized) return <PageLoader label="Checking your account..." />;
   if (!user) return <ErrorState title="Sign in to view this booking" message="Booking details are private and require the signed-in attendee account." />;
   if (query.isPending) return <PageLoader label="Verifying booking status with the server..." />;
   if (query.isError) return <ErrorState title="Booking status could not be verified" message={query.error.message} onRetry={() => void query.refetch()} />;
