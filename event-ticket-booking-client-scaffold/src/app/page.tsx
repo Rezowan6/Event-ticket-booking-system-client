@@ -126,7 +126,7 @@ export default function HomePage() {
         </div>
       </section>
       <footer className="border-border text-muted mx-auto flex w-full max-w-7xl flex-col gap-2 border-t px-5 py-6 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
-        <span>© {new Date().getFullYear()} Evently</span>
+        <span>© Evently</span>
         <span>Discover · Compare · Experience</span>
       </footer>
     </main>
