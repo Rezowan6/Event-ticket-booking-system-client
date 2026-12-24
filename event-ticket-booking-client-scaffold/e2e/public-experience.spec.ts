@@ -34,6 +34,21 @@ test.describe('public experience', () => {
     }
   });
 
+
+  test('private route reload requires a restored server session', async ({ page }) => {
+    await page.route('**/api/v1/auth/refresh', (route) =>
+      route.fulfill({
+        status: 401,
+        contentType: 'application/json',
+        body: JSON.stringify({ success: false, message: 'Refresh session is not available' }),
+      }),
+    );
+
+    await page.goto('/attendee/dashboard');
+    await expect(page).toHaveURL(/\\/login\\?returnTo=/);
+    await expect(page.getByRole('heading', { name: /sign in to your account/i })).toBeVisible();
+  });
+
   test('mobile layout does not create horizontal page overflow', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'chromium-mobile', 'Mobile viewport check runs in the mobile project');
     await page.goto('/');
