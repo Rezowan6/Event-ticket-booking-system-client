@@ -7,7 +7,7 @@ import { appToast } from '@/shared/components/feedback/toast';
 import { profileApi } from '../api/profile.api';
 
 export function useMyProfile() {
-  return useQuery({ queryKey: queryKeys.users.me(), queryFn: async () => (await profileApi.getMe()).data });
+  return useQuery({ queryKey: queryKeys.users.me(), queryFn: async () => (await profileApi.getMe()).data, meta: { scope: 'private' } });
 }
 
 export function useUpdateMyProfile() {
