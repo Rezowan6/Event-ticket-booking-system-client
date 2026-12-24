@@ -7,6 +7,7 @@
 - Added login and registration accessibility smoke coverage for headings and labelled form controls.
 - Added keyboard navigation focus coverage.
 - Added mobile viewport horizontal-overflow coverage.
+- Added private-route reload coverage: an unavailable/expired refresh cookie cannot render protected dashboard content and redirects to login.
 - Added access-token storage security tests confirming the access token is kept in module memory and is not written to localStorage/sessionStorage.
 - Added checkout validation security tests for duplicate ticket types, client-supplied monetary fields and aggregate ticket quantity limits.
 - Existing unit coverage remains in place for safe returnTo handling, auth store lifecycle, booking checkout idempotency header, event/ticket schemas, ticket APIs and admin APIs.
