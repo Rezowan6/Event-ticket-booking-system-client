@@ -30,8 +30,8 @@ test.describe('public experience', () => {
     await expect(page.getByRole('link', { name: /explore events/i })).toBeFocused();
   });
 
-  test('mobile layout does not create horizontal page overflow', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'Mobile viewport check runs in the mobile project');
+  test('mobile layout does not create horizontal page overflow', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'chromium-mobile', 'Mobile viewport check runs in the mobile project');
     await page.goto('/');
     const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
