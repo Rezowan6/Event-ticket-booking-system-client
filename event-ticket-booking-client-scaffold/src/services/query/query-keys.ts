@@ -56,6 +56,8 @@ export const queryKeys = {
     mineLists: () => [...queryKeys.bookings.all, 'mine'] as const,
     mine: (params?: unknown) => [...queryKeys.bookings.mineLists(), params] as const,
     detail: (bookingId: string) => [...queryKeys.bookings.all, 'detail', bookingId] as const,
+    checkoutReturn: (bookingId: string, sessionId: string) =>
+      [...queryKeys.bookings.all, 'checkout-return', bookingId, sessionId] as const,
   },
 
   payments: {

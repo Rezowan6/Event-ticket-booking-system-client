@@ -20,6 +20,15 @@ export type BookingStatus =
   | 'REFUND_PENDING'
   | 'REFUNDED'
   | 'PAYMENT_REVIEW';
+
+export interface CheckoutReturnData {
+  bookingId: string;
+  bookingCode: string;
+  status: BookingStatus;
+  totalAmount: number;
+  currency: string;
+  paymentStatus: PaymentStatus;
+}
 export type PaymentStatus =
   'PENDING' | 'SUCCEEDED' | 'FAILED' | 'EXPIRED' | 'REFUND_PENDING' | 'REFUNDED';
 export type TicketStatus = 'ACTIVE' | 'USED' | 'CANCELLED';
@@ -33,11 +42,24 @@ export interface PublicUser {
   createdAt?: string;
   updatedAt?: string;
 }
-export interface AuthSessionData { accessToken: string }
-export interface RegisterRequest { name: string; email: string; password: string }
-export interface LoginRequest { email: string; password: string }
-export interface GoogleLoginRequest { idToken: string }
-export interface LogoutResponse { loggedOut: true }
+export interface AuthSessionData {
+  accessToken: string;
+}
+export interface RegisterRequest {
+  name: string;
+  email: string;
+  password: string;
+}
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+export interface GoogleLoginRequest {
+  idToken: string;
+}
+export interface LogoutResponse {
+  loggedOut: true;
+}
 
 export interface EventSummary {
   id: string;
@@ -126,8 +148,13 @@ export interface UpdateTicketTypeRequest {
   salesEndAt?: string | null;
   isActive?: boolean;
 }
-export interface CreateBookingItemRequest { ticketTypeId: string; quantity: number }
-export interface CreateBookingRequest { items: CreateBookingItemRequest[] }
+export interface CreateBookingItemRequest {
+  ticketTypeId: string;
+  quantity: number;
+}
+export interface CreateBookingRequest {
+  items: CreateBookingItemRequest[];
+}
 export interface BookingPayment {
   id: string;
   provider: string;

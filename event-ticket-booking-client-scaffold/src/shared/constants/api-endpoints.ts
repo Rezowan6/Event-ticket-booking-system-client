@@ -56,6 +56,7 @@ export const API_ENDPOINTS = {
   },
 
   payments: {
+    checkoutReturn: '/payments/checkout-return',
     mine: '/payments/me',
     adminList: '/admin/payments',
     paymentReview: (bookingId: string) => `/admin/bookings/${encode(bookingId)}/payment-review`,
