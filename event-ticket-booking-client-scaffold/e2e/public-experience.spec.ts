@@ -12,7 +12,7 @@ test.describe('public experience', () => {
     await page.goto('/login');
     await expect(page.getByRole('heading', { name: /sign in to your account/i })).toBeVisible();
     await expect(page.getByLabel(/email address/i)).toBeVisible();
-    await expect(page.getByLabel(/password/i)).toBeVisible();
+    await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: /sign in/i })).toBeVisible();
 
     await page.goto('/register');
