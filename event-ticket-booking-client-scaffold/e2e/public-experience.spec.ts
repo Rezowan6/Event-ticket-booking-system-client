@@ -19,7 +19,7 @@ test.describe('public experience', () => {
     await expect(page.getByRole('heading', { name: /create your account/i })).toBeVisible();
     await expect(page.getByLabel(/full name/i)).toBeVisible();
     await expect(page.getByLabel(/email address/i)).toBeVisible();
-    await expect(page.getByLabel(/password/i)).toBeVisible();
+    await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
   });
 
   test('keyboard users can reach the primary home navigation', async ({ page }, testInfo) => {
@@ -30,7 +30,7 @@ test.describe('public experience', () => {
     if (testInfo.project.name === 'chromium-mobile') {
       await expect(page.getByRole('button', { name: /toggle light and dark theme/i })).toBeFocused();
     } else {
-      await expect(page.getByRole('link', { name: /explore events/i })).toBeFocused();
+      await expect(page.getByRole('link', { name: /explore events/i }).first()).toBeFocused();
     }
   });
 
