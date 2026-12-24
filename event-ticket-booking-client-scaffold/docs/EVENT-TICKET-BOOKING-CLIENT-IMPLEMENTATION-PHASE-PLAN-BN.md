@@ -1408,18 +1408,24 @@ Client phases server plan-এর dependency ধরে সাজানো হয়�
 
 **Acceptance:** Admin all platform data views; role and block operations work; non-admin cannot use UI or API; last-admin/self-block errors handled; admin payment overview only real records।
 
-### Phase 15 — Profile, Notifications & UX Polish (Backend Contract অনুযায়ী)
+### Phase 15 — Profile, Notifications & UX Polish (Client implementation completed)
 
-**কাজ:**
+**Implemented:**
 
-- Profile display/edit only if backend `GET/PATCH /users/me` confirmed।
-- Basic booking/payment confirmation notices if server sends data/notification API।
-- Accessibility, mobile nav, skeleton, empty/error, toast refinement।
-- Responsive tables/charts/QR card।
-- Event images `next/image` safe config; image uploader only if backend upload endpoint exists।
-- Theme switch only if time permits; not at cost of mandatory task।
+- All-role authenticated `/profile` page।
+- Confirmed `GET /users/me` profile read and `PATCH /users/me` name update।
+- Server-aligned 2–120 character name validation।
+- Email, role and account status are read-only; role/status cannot be changed from profile.
+- Profile update synchronizes TanStack Query and the in-memory auth user.
+- Loading, retryable error, validation, saving, discard and responsive states.
+- Profile link in the authenticated application header.
+- Profile schema unit tests.
 
-**Acceptance:** No mock API; every displayed field backend response or clearly static explanatory content; no incomplete placeholder action।
+**Notification contract boundary:** Server currently sends transactional emails for booking confirmation and confirmed refunds, but does not expose an in-app notification list/read API. No mock inbox, unread count or unsupported endpoint was added. See `PHASE-15-PROFILE-NOTIFICATIONS-UX-BN.md`.
+
+**Remaining optional polish:** Broader responsive chart/QR review and event image uploader remain conditional on actual backend upload support. Theme toggle already exists.
+
+**Acceptance:** No mock API; every profile field comes from the server; role/status remain server-controlled; no incomplete notification placeholder.
 
 ### Phase 16 — Automated Testing, Security & Performance Review
 
