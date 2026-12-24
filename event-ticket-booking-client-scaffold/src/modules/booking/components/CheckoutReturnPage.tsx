@@ -62,7 +62,7 @@ const copy: Record<
 export function CheckoutReturnPage({ bookingId, returnType }: Props) {
   const user = useAuthStore((state) => state.user);
   const isAuthInitialized = useAuthStore((state) => state.isInitialized);
-  const query = useBookingDetail(bookingId);
+  const query = useBookingDetail(bookingId, isAuthInitialized && Boolean(user));
   if (!isAuthInitialized) return <PageLoader label="Checking your account..." />;
   if (!user)
     return (

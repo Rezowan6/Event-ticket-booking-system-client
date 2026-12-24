@@ -1,6 +1,8 @@
 import axios, { type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
 
 import type { ApiResponse } from '@/shared/types/api.types';
+import type { AuthSessionData } from '@/shared/types/domain.types';
+
 import { API_ENDPOINTS } from '@/shared/constants/api-endpoints';
 import { getPublicEnv } from '@/shared/config/env';
 
@@ -48,43 +50,99 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-let refreshPromise: Promise<string> | null = null;
+type RefreshResponse = ApiResponse<AuthSessionData>;
 
-async function refreshAccessToken(): Promise<string> {
+type RefreshLockManager = {
+  request<T>(name: string, options: { mode: 'exclusive' }, callback: () => Promise<T>): Promise<T>;
+};
+
+const REFRESH_LOCK_NAME = 'event-ticket-booking-auth-refresh';
+
+let refreshPromise: Promise<RefreshResponse> | null = null;
+
+/**
+ * Send the refresh request using the HttpOnly refresh cookie.
+ */
+async function performRefreshRequest(): Promise<RefreshResponse> {
+  const response = await axios.post<RefreshResponse>(
+    `${getPublicEnv().apiBaseUrl}${API_ENDPOINTS.auth.refresh}`,
+    undefined,
+    {
+      withCredentials: true,
+      timeout: 15_000,
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+    },
+  );
+
+  return response.data;
+}
+
+/**
+ * Prevent multiple tabs from rotating the same refresh token
+ * simultaneously.
+ *
+ * Web Locks are shared between tabs belonging to the same origin.
+ */
+async function requestRefreshWithLock(): Promise<RefreshResponse> {
+  const lockManager =
+    typeof navigator !== 'undefined'
+      ? (
+          navigator as Navigator & {
+            locks?: RefreshLockManager;
+          }
+        ).locks
+      : undefined;
+
+  if (!lockManager) {
+    return performRefreshRequest();
+  }
+
+  return lockManager.request(REFRESH_LOCK_NAME, { mode: 'exclusive' }, performRefreshRequest);
+}
+
+/**
+ * Single refresh pipeline shared by:
+ * - AuthProvider bootstrap
+ * - Axios response interceptor
+ *
+ * Also protects against restoring an old session after logout/login.
+ */
+export function refreshAuthSession(): Promise<RefreshResponse> {
   if (!refreshPromise) {
     const startingVersion = getAccessTokenVersion();
 
     refreshPromise = (async () => {
-      const response = await axios.post<ApiResponse<{ accessToken: string }>>(
-        `${getPublicEnv().apiBaseUrl}${API_ENDPOINTS.auth.refresh}`,
-        undefined,
-        {
-          withCredentials: true,
-          timeout: 15_000,
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-          },
-        },
-      );
+      const response = await requestRefreshWithLock();
 
-      // Logout/login happened while refresh was in progress.
-      // Never restore a stale session.
       if (getAccessTokenVersion() !== startingVersion) {
         throw new axios.CanceledError('Authentication session changed');
       }
 
-      const token = response.data.data.accessToken;
+      const accessToken = response.data?.accessToken;
 
-      useAuthStore.getState().setAccessToken(token);
+      if (!accessToken) {
+        throw new Error('Refresh endpoint did not return an access token.');
+      }
 
-      return token;
+      // Keep the token in memory only.
+      useAuthStore.getState().setAccessToken(accessToken);
+
+      return response;
     })().finally(() => {
       refreshPromise = null;
     });
   }
 
   return refreshPromise;
+}
+
+async function refreshAccessToken(): Promise<string> {
+  const response = await refreshAuthSession();
+
+  return response.data.accessToken;
 }
 
 apiClient.interceptors.response.use(
@@ -125,8 +183,8 @@ apiClient.interceptors.response.use(
 
       return apiClient.request(config);
     } catch (refreshError) {
-      // Only a definitive 401 means the refresh session is invalid.
-      // Network errors and 5xx must not force a logout.
+      // Only an actual refresh 401 invalidates the local session.
+      // Network errors and 5xx errors must not force logout.
       if (axios.isAxiosError(refreshError) && refreshError.response?.status === 401) {
         useAuthStore.getState().clearSession();
         clearPrivateQueryCache();

@@ -1,5 +1,7 @@
-import { apiRequest } from '@/services/api/api-client';
+import { apiRequest, refreshAuthSession } from '@/services/api/api-client';
+
 import { API_ENDPOINTS } from '@/shared/constants/api-endpoints';
+
 import type {
   AuthSessionData,
   GoogleLoginRequest,
@@ -35,10 +37,7 @@ export const authApi = {
   },
 
   refresh() {
-    return apiRequest<AuthSessionData>({
-      method: 'POST',
-      url: API_ENDPOINTS.auth.refresh,
-    });
+    return refreshAuthSession();
   },
 
   logout() {
