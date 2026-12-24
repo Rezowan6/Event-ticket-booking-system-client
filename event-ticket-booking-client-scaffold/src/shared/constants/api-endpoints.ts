@@ -67,6 +67,5 @@ export const API_ENDPOINTS = {
     detail: (ticketId: string) => `/tickets/${encode(ticketId)}`,
     eventList: (eventId: string) => `/events/${encode(eventId)}/tickets`,
     checkIn: (eventId: string) => `/events/${encode(eventId)}/check-in`,
-    checkIn: (eventId: string) => `/events/${encode(eventId)}/check-in`,
   },
 } as const;
