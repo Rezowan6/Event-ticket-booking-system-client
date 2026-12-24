@@ -35,7 +35,7 @@ export function RoleDashboardWelcome({ role, name }: { role: UserRole; name: str
         </h1>
         <p className="text-muted mt-2 max-w-2xl text-sm leading-6">{item.description}</p>
       </div>
-      <div className="border-border bg-surface rounded-3xl border p-6 shadow-[var(--shadow-soft)] sm:p-8">
+      <div className="border-border bg-surface shadow-(--shadow-soft rounded-3xl border p-6 sm:p-8">
         <div className="flex items-start gap-4">
           <span className="bg-brand/10 text-brand grid size-12 shrink-0 place-items-center rounded-2xl">
             <Icon size={23} />
@@ -43,8 +43,8 @@ export function RoleDashboardWelcome({ role, name }: { role: UserRole; name: str
           <div>
             <h2 className="text-lg font-semibold">{item.title}</h2>
             <p className="text-muted mt-2 text-sm leading-6">
-              Live dashboard metrics and records will be displayed only after integration with the
-              corresponding backend endpoints.
+              Workspace data is loaded from the platform API where available; sensitive actions and
+              permissions remain server-enforced.
             </p>
           </div>
         </div>

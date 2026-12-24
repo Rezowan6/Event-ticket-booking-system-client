@@ -23,6 +23,8 @@ const menus: Record<UserRole, Item[]> = {
   ADMIN: [
     { label: 'Dashboard', href: APP_ROUTES.admin.dashboard, icon: LayoutDashboard },
     { label: 'Users', href: APP_ROUTES.admin.users, icon: Users },
+    { label: 'Events', href: APP_ROUTES.admin.events, icon: CalendarDays },
+    { label: 'Bookings', href: APP_ROUTES.admin.bookings, icon: Ticket },
     { label: 'Payments', href: APP_ROUTES.admin.payments, icon: CreditCard },
   ],
 };
@@ -31,7 +33,7 @@ export function RoleNavigation({ role, onNavigate, compact = false }: { role: Us
   const pathname = usePathname();
   const items = menus[role];
   return (
-    <nav aria-label="Main navigation" className={compact ? 'grid grid-cols-4 gap-1' : 'space-y-1'}>
+    <nav aria-label="Main navigation" className={compact ? 'grid gap-1 ' + (role === 'ADMIN' ? 'grid-cols-5' : 'grid-cols-4') : 'space-y-1'}>
       {items.map(({ label, href, icon: Icon }) => {
         const nested = pathname.startsWith(href + '/');
         const childActive = items.some((item) => item.href.length > href.length && item.href.startsWith(href + '/') && (pathname === item.href || pathname.startsWith(item.href + '/')));

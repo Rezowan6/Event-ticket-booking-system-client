@@ -25,6 +25,7 @@ export const API_ENDPOINTS = {
 
   events: {
     list: '/events',
+    adminList: '/admin/events',
     detail: (eventId: string) => `/events/${encode(eventId)}`,
     create: '/events',
     update: (eventId: string) => `/events/${encode(eventId)}`,
@@ -49,6 +50,7 @@ export const API_ENDPOINTS = {
   bookings: {
     checkout: '/bookings/checkout',
     mine: '/bookings/me',
+    adminList: '/admin/bookings',
     detail: (bookingId: string) => `/bookings/${encode(bookingId)}`,
     cancel: (bookingId: string) => `/bookings/${encode(bookingId)}/cancel`,
   },
