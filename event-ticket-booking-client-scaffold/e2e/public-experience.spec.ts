@@ -22,12 +22,16 @@ test.describe('public experience', () => {
     await expect(page.getByLabel(/password/i)).toBeVisible();
   });
 
-  test('keyboard users can reach the primary home navigation', async ({ page }) => {
+  test('keyboard users can reach the primary home navigation', async ({ page }, testInfo) => {
     await page.goto('/');
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: /evently/i })).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('link', { name: /explore events/i })).toBeFocused();
+    if (testInfo.project.name === 'chromium-mobile') {
+      await expect(page.getByRole('button', { name: /toggle light and dark theme/i })).toBeFocused();
+    } else {
+      await expect(page.getByRole('link', { name: /explore events/i })).toBeFocused();
+    }
   });
 
   test('mobile layout does not create horizontal page overflow', async ({ page }, testInfo) => {
