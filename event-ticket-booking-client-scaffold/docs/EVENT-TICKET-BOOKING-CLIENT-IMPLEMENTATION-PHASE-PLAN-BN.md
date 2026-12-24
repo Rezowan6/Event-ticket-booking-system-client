@@ -1429,20 +1429,19 @@ Client phases server plan-এর dependency ধরে সাজানো হয়�
 
 ### Phase 16 — Automated Testing, Security & Performance Review
 
-**কাজ:**
+**Implemented:**
 
-- Auth refresh concurrency, private route reload, returnTo security tests।
-- Organizer cross-resource attempt and Admin role UI tests।
-- Event/Ticket CRUD validation and query invalidation tests।
-- Checkout payload/idempotency/duplicate submit tests।
-- Stripe return polling state tests।
-- Booking/payment/ticket ownership views tests।
-- Responsive Playwright tests।
-- Accessibility keyboard/focus review।
-- Bundle size/lazy load dashboard chart/table if helpful।
-- `npm run typecheck`, lint, test, build, e2e।
+- Existing auth safe-returnTo, auth store lifecycle, checkout idempotency header, event/ticket schema, ticket API and Admin API unit coverage retained.
+- Added token-storage security tests proving access tokens stay in module memory and are not persisted in localStorage/sessionStorage.
+- Added checkout security tests for duplicate ticket type IDs, client-supplied price/total fields and aggregate quantity cap.
+- Added Playwright E2E config with desktop and mobile Chromium projects.
+- Added public home/discovery navigation, login/register labelled-form, keyboard-focus and mobile horizontal-overflow smoke tests.
+- Added client CI workflow: npm ci, typecheck, lint, unit tests, production build, Chromium install and Playwright E2E.
+- See `PHASE-16-AUTOMATED-TESTING-SECURITY-BN.md`.
 
-**Acceptance:** Critical flows pass; no private data shared in SSR cache; tokens never persist in browser storage; no secret in JS bundle; no console/runtime errors in normal flows।
+**Manual/staging checks still required before release:** organizer cross-resource denial with separate seeded organizer accounts; Admin role mutation with seeded Admin account; Stripe Test Mode browser-to-webhook round trip; real screen-reader audit; production bundle budget and runtime console review. These checks require staging credentials/provider configuration and are not represented as automated passing tests.
+
+**Acceptance:** Access tokens are not persisted in browser storage; checkout payload cannot set price/total; server remains source of truth for ownership and permissions; automated CI validates typecheck/lint/unit/build/E2E.
 
 ### Phase 17 — Production Deployment & Backend Integration Verification
 
