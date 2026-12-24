@@ -45,7 +45,7 @@ test.describe('public experience', () => {
     );
 
     await page.goto('/attendee/dashboard');
-    await expect(page).toHaveURL(/\\/login\\?returnTo=/);
+    await expect(page).toHaveURL(/\/login\?returnTo=/);
     await expect(page.getByRole('heading', { name: /sign in to your account/i })).toBeVisible();
   });
 
