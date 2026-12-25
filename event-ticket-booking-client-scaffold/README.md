@@ -9,6 +9,8 @@ The client is the presentation and interaction layer. The Express backend remain
 | Resource | Link |
 | --- | --- |
 | **Live client** | [https://event-ticket-booking-system-client.vercel.app](https://event-ticket-booking-system-client.vercel.app) |
+| **Live backend API** | [https://event-ticket-booking-system-server.onrender.com/api/v1](https://event-ticket-booking-system-server.onrender.com/api/v1) |
+| Backend health endpoint | [https://event-ticket-booking-system-server.onrender.com/health](https://event-ticket-booking-system-server.onrender.com/health) |
 | Client repository | [Event Ticket Booking System — Client](https://github.com/Rezowan6/Event-ticket-booking-system-client) |
 | Client application source | [event-ticket-booking-client-scaffold](https://github.com/Rezowan6/Event-ticket-booking-system-client/tree/main/event-ticket-booking-client-scaffold) |
 | Backend repository | [Event Ticket Booking System — Server](https://github.com/Rezowan6/Event-ticket-booking-system-server) |
@@ -16,7 +18,7 @@ The client is the presentation and interaction layer. The Express backend remain
 | Shared API contract | [Server API Contract](https://github.com/Rezowan6/Event-ticket-booking-system-server/blob/main/doc/API-CONTRACT.md) |
 | Client implementation plan | [Client Phase Plan (বাংলা)](docs/EVENT-TICKET-BOOKING-CLIENT-IMPLEMENTATION-PHASE-PLAN-BN.md) |
 
-**Backend live URL:** The server repository does not currently publish a verified production API URL. The Vercel client URL is documented above, but a backend URL is deliberately not guessed. Set \`NEXT_PUBLIC_API_BASE_URL\` to the actual deployed API base URL (including \`/api/v1\`) in Vercel when the backend deployment is available and verified.
+**Backend live URL:** The project owner has provided the Render backend at [https://event-ticket-booking-system-server.onrender.com](https://event-ticket-booking-system-server.onrender.com). The client API base URL is [https://event-ticket-booking-system-server.onrender.com/api/v1](https://event-ticket-booking-system-server.onrender.com/api/v1), and the health endpoint is [https://event-ticket-booking-system-server.onrender.com/health](https://event-ticket-booking-system-server.onrender.com/health). The URL is documented here; runtime health and end-to-end browser/API behavior should still be checked from the deployed application.
 
 ## Problem and Project Overview
 
@@ -411,7 +413,7 @@ Recommended project configuration:
 Configure the following Production environment variables in Vercel:
 
 \`\`\`env
-NEXT_PUBLIC_API_BASE_URL=https://<your-deployed-backend-host>/api/v1
+NEXT_PUBLIC_API_BASE_URL=https://event-ticket-booking-system-server.onrender.com/api/v1
 NEXT_PUBLIC_APP_URL=https://event-ticket-booking-system-client.vercel.app
 NEXT_PUBLIC_GOOGLE_CLIENT_ID=<your-google-web-client-id>
 NEXT_PUBLIC_SUPPORT_EMAIL=
@@ -426,7 +428,7 @@ Also configure the backend:
 - Configure Stripe Test Mode keys and the webhook endpoint on the backend only.
 - Verify refresh-cookie behavior, authenticated API requests, booking return status, and webhook delivery against the deployed services.
 
-The live frontend link is supplied in the Project Links section. The backend API URL remains pending publication/verification in the companion server repository.
+The live frontend and the Render backend API URL are listed in the Project Links section. Set the same `NEXT_PUBLIC_API_BASE_URL=https://event-ticket-booking-system-server.onrender.com/api/v1` value in the Vercel Production environment and redeploy if that setting has not already been applied. The repository README documents the provided backend URL but does not independently assert runtime uptime.
 
 ## Known Limitations and Scope
 
